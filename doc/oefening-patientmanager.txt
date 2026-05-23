@@ -1,0 +1,441 @@
+﻿Oefening: PatientManager begrijpen en zelf oefenen
+
+Dit bestand is gemaakt als leerhulp.
+Het doel is dat je niet alleen leest wat er veranderd is, maar ook zelf
+oefent met denken als programmeur.
+
+Je krijgt hier:
+
+- korte opdrachten
+- denkvragen
+- modelantwoorden
+
+
+1. Herhaling: wat doet elke class?
+
+Voordat je begint, moet je dit verschil helder hebben:
+
+- Administration regelt het menu en de invoer
+- PatientManager beheert patienten
+- Patient stelt 1 patient voor
+- User stelt 1 gebruiker voor
+
+Als je dit onderscheid begrijpt, worden de opdrachten hieronder veel
+makkelijker.
+
+
+2. Opdracht 1: herken de juiste class
+
+Vraag:
+In welke class hoort deze logica thuis?
+
+A. Een lijst met alle patienten bewaren
+B. Een menuoptie tonen
+C. De BMI van de gekozen patient afdrukken
+D. Een patient zoeken op id
+E. De naam van 1 gebruiker bewaren
+
+Denk eerst zelf na voordat je verder leest.
+
+Modelantwoord:
+
+A. PatientManager
+Waarom:
+Dat is patientbeheer.
+
+B. Administration
+Waarom:
+Dat is menuweergave.
+
+C. Administration en Patient samen
+Waarom:
+Administration beslist dat het getoond moet worden.
+Patient berekent de BMI.
+
+D. PatientManager
+Waarom:
+Zoeken in de patientlijst hoort bij patientbeheer.
+
+E. User
+Waarom:
+Dat is informatie van 1 gebruiker.
+
+
+3. Opdracht 2: wat was er fout aan de oude situatie?
+
+Vraag:
+Waarom was het niet ideaal dat `Administration` zelf de lijst met patienten
+en `currentPatient` had?
+
+Schrijf eerst zelf 2 of 3 redenen op.
+
+Modelantwoord:
+
+Het was niet ideaal omdat:
+
+- Administration te veel verantwoordelijkheden had
+- patientbeheer en menu-logica door elkaar liepen
+- de code moeilijker te begrijpen en uit te breiden werd
+
+Belangrijk:
+De code werkte misschien wel, maar de structuur was zwakker dan nodig.
+
+
+4. Opdracht 3: vul de zin aan
+
+Maak deze zinnen af:
+
+1. `PatientManager` is verantwoordelijk voor ...
+2. `Administration` is verantwoordelijk voor ...
+3. `Patient` is verantwoordelijk voor ...
+
+Modelantwoord:
+
+1.  `PatientManager` is verantwoordelijk voor het beheren van de
+   patientenlijst en de huidige patient.
+2.  `Administration` is verantwoordelijk voor het tonen van het menu en het
+   verwerken van invoer.
+3.  `Patient` is verantwoordelijk voor de gegevens en berekeningen van 1
+   patient.
+
+
+5. Opdracht 4: lees deze oude code
+
+Oude code:
+
+```java
+boolean found = false;
+
+for (Patient patient : patients) {
+    if (patient.getId() == selectedId) {
+        currentPatient = patient;
+        found = true;
+        break;
+    }
+}
+```
+
+Vraag 1:
+Wat doet deze code?
+
+Vraag 2:
+Waarom hoort deze code beter in `PatientManager` dan in `Administration`?
+
+Modelantwoord:
+
+Vraag 1:
+Deze code zoekt in de lijst naar een patient met een bepaald id.
+Als die patient gevonden wordt, wordt `currentPatient` aangepast.
+
+Vraag 2:
+Omdat dit patientbeheer is.
+De code gaat niet over het menu, maar over het beheren en kiezen van patienten.
+
+
+6. Opdracht 5: lees deze nieuwe code
+
+Nieuwe code:
+
+```java
+if (patientManager.selectPatientById(selectedId)) {
+    System.out.println("Gekozen patient: "
+            + patientManager.getCurrentPatient().fullName());
+} else {
+    System.out.println("Patient niet gevonden.");
+}
+```
+
+Vraag:
+Waarom is deze code netter dan de oude code?
+
+Denk aan:
+
+- leesbaarheid
+- taakverdeling
+- hergebruik
+
+Modelantwoord:
+
+Deze code is netter omdat:
+
+- Administration korter en duidelijker blijft
+- de zoeklogica verstopt zit in PatientManager
+- dezelfde selectielogica later opnieuw gebruikt kan worden
+
+
+7. Opdracht 6: schrijf in woorden wat een getter doet
+
+Vraag:
+Wat doet een methode zoals `getCurrentPatient()` in gewone taal?
+
+Schrijf het eerst in je eigen woorden op.
+
+Modelantwoord:
+
+`getCurrentPatient()` geeft terug welke patient op dit moment geselecteerd
+is.
+
+Belangrijk:
+De methode geeft informatie terug.
+De methode regelt niet het menu.
+
+
+8. Opdracht 7: waarom is `boolean` handig?
+
+Vraag:
+Waarom is het handig dat `selectPatientById(int id)` `true` of `false`
+teruggeeft?
+
+Modelantwoord:
+
+Omdat de code dan eenvoudig kan controleren of de selectie gelukt is.
+
+Voorbeeld:
+
+```java
+if (patientManager.selectPatientById(selectedId)) {
+    ...
+} else {
+    ...
+}
+```
+
+Dat leest makkelijker dan wanneer Administration zelf weer een hele zoeklus moet bevatten.
+
+
+9. Opdracht 8: welke code hoort waar?
+
+Zet elk voorbeeld in de juiste class:
+
+1. `patients.add(new Patient(...))`
+2. `System.out.print("Maak een keuze: ");`
+3. `return weight / (height * height);`
+4. `currentUser = user;`
+5. `for (Patient patient : patients)`
+
+Modelantwoord:
+
+1. PatientManager
+Waarom:
+Toevoegen aan de patientenlijst is patientbeheer.
+
+2. Administration
+Waarom:
+Dit is invoer en menu.
+
+3. Patient
+Waarom:
+BMI berekenen hoort bij 1 patient.
+
+4. Administration
+Waarom:
+Daar wordt de actieve gebruiker van het menu bewaard.
+
+5. Meestal PatientManager
+Waarom:
+Door een patientenlijst lopen hoort meestal bij patientbeheer.
+Soms leest Administration die lijst alleen uit via `getPatients()`, maar eigenaar van die lijst blijft PatientManager.
+
+
+10. Opdracht 9: bedenk zelf een nieuwe methode
+
+Vraag:
+Je wilt een nieuwe functie toevoegen:
+
+- patient toevoegen
+
+Welke methode zou je kunnen maken?
+
+Schrijf zelf eerst een voorstel op.
+
+Modelantwoord:
+
+Bijvoorbeeld:
+
+```java
+public void addPatient(Patient patient) {
+    patients.add(patient);
+}
+```
+
+Vraag:
+Waarom hoort deze methode in `PatientManager`?
+
+Modelantwoord:
+
+Omdat het toevoegen aan de patientenlijst beheer van patienten is.
+Dat hoort dus niet in Administration.
+
+
+11. Opdracht 10: bedenk nog een methode
+
+Vraag:
+Je wilt later zoeken op achternaam.
+Welke methode zou je kunnen maken?
+
+Modelantwoord:
+
+Bijvoorbeeld:
+
+```java
+public Patient findPatientBySurname(String surname)
+```
+
+Waarom hoort die in `PatientManager`?
+
+Omdat zoeken in de verzameling patienten bij patientbeheer hoort.
+
+
+12. Opdracht 11: kleine code-oefening
+
+Probeer zelf deze methode te schrijven in PatientManager:
+
+```java
+public int getPatientCount()
+```
+
+Wat moet de methode doen?
+
+Ze moet teruggeven hoeveel patienten er in de lijst zitten.
+
+Denk eerst zelf na.
+
+Modelantwoord:
+
+```java
+public int getPatientCount() {
+    return patients.size();
+}
+```
+
+Wat leer je hiervan?
+
+Een manager-class bevat vaak handige methodes om iets met een verzameling te doen.
+
+
+13. Opdracht 12: denk als een programmeur
+
+Vraag:
+Stel dat je later patienten wilt verwijderen.
+Waar hoort deze logica dan?
+
+Modelantwoord:
+
+In `PatientManager`.
+
+Waarom?
+
+Omdat verwijderen van een patient onderdeel is van het beheren van de patientenlijst.
+
+
+14. Opdracht 13: fout zoeken in denken
+
+Bekijk deze gedachte:
+
+"Ik zet nieuwe code gewoon in Administration, want daar gebeurt al veel."
+
+Vraag:
+Waarom is dat gevaarlijk?
+
+Modelantwoord:
+
+Omdat Administration dan weer te veel taken krijgt.
+De code wordt dan opnieuw onduidelijk en moeilijker te onderhouden.
+
+Belangrijke les:
+Nieuwe code hoort niet automatisch in de grootste class.
+Nieuwe code hoort in de class die inhoudelijk verantwoordelijk is.
+
+
+15. Opdracht 14: leg het uit alsof je het aan iemand anders vertelt
+
+Probeer deze vraag in 3 zinnen te beantwoorden:
+
+"Waarom hebben we PatientManager toegevoegd?"
+
+Schrijf eerst zelf je antwoord.
+
+Modelantwoord:
+
+We hebben PatientManager toegevoegd omdat Administration te veel taken had.
+PatientManager beheert nu de patientenlijst en de gekozen patient.
+Daardoor is de code duidelijker en makkelijker uit te breiden.
+
+
+16. Opdracht 15: waar of niet waar
+
+Beantwoord met waar of niet waar.
+
+1. Een nieuwe class is meteen nuttig, ook als niemand hem gebruikt.
+2. PatientManager mag methodes hebben die met patientlijsten werken.
+3. Administration hoeft niet te weten hoe patientselectie intern werkt.
+4. Goede code betekent alleen dat het programma compileert.
+
+Modelantwoord:
+
+1. Niet waar
+Waarom:
+Een class moet ook echt geintegreerd worden.
+
+2. Waar
+Waarom:
+Dat is precies zijn taak.
+
+3. Waar
+Waarom:
+Administration hoeft alleen de methode aan te roepen.
+
+4. Niet waar
+Waarom:
+Goede structuur is ook belangrijk, niet alleen compileerbare code.
+
+
+17. Opdracht 16: mini-reflectie
+
+Beantwoord voor jezelf deze 3 vragen:
+
+1. Welke stap van de verandering snap ik al goed?
+2. Welke stap vind ik nog lastig?
+3. Kan ik uitleggen waarom `selectPatientById()` in PatientManager hoort?
+
+Deze vragen zijn belangrijk, omdat leren programmeren niet alleen code typen is.
+Je moet ook leren uitleggen waarom code ergens hoort.
+
+
+18. Kleine samenvatting
+
+Wat moet je meenemen uit deze oefening?
+
+- kijk altijd welke class ergens verantwoordelijk voor is
+- verplaats logica naar de juiste plek
+- houd menu-code en domeinlogica gescheiden
+- gebruik methodes om classes te laten samenwerken
+
+
+19. Extra oefening voor later
+
+Probeer later zelf 1 van deze methodes te bouwen in `PatientManager`:
+
+```java
+public void addPatient(Patient patient)
+public int getPatientCount()
+public Patient findPatientBySurname(String surname)
+```
+
+Vraag daarna steeds aan jezelf:
+
+- waarom hoort dit in PatientManager?
+- welke class gebruikt deze methode?
+- blijft Administration hierdoor eenvoudiger?
+
+
+20. Einddoel van deze oefening
+
+Het einddoel is niet alleen dat je deze ene wijziging snapt.
+Het echte doel is dat je dit patroon leert herkennen in andere projecten:
+
+- welke class doet te veel?
+- welke nieuwe class kan verantwoordelijk worden?
+- hoe laat ik classes goed samenwerken?
+
+Als je dat leert zien, ga je veel sterker programmeren.

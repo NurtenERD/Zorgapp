@@ -1,0 +1,691 @@
+﻿Uitleg: Medication en MedicationManager
+
+Dit document legt uit hoe de classes Medication en MedicationManager zijn
+opgebouwd,
+welke ontwerpkeuzes daarbij zijn gemaakt, hoe de verantwoordelijkheden
+verdeeld zijn
+over de andere classes in het project, en waarom dit een voorbeeld is van
+OOP
+(objectgeorienteerd programmeren).
+
+
+1. Waarom zijn deze 2 classes toegevoegd?
+
+De app had al een duidelijke structuur voor patienten:
+
+- Patient stelt 1 patient voor
+- PatientManager beheert de patientenlijst
+- Administration regelt menu en invoer
+
+Voor medicatie is dezelfde denkwijze logisch.
+
+Daarom zijn 2 aparte classes gemaakt:
+
+- Medication
+- MedicationManager
+
+De reden daarvoor is simpel:
+
+1. 1 medicijn is iets anders dan een lijst met medicijnen
+2. gegevens bewaren is iets anders dan beheren
+3. als je dit niet splitst, wordt Administration opnieuw te groot
+
+
+2. Hoofdgedachte van het ontwerp
+
+De hoofdgedachte is:
+
+- Medication bewaart alleen gegevens van 1 medicijn
+- MedicationManager beheert een verzameling medicijnen
+
+Dat betekent:
+
+- Medication is een modelobject
+- MedicationManager is een beheerobject
+
+Deze scheiding is bewust gekozen, omdat elk onderdeel dan 1 duidelijke taak
+heeft.
+
+
+3. Wat doet Medication precies?
+
+Medication stelt 1 medicijn voor.
+
+In de huidige opbouw bevat Medication deze gegevens:
+
+- id
+- type
+- name
+- dosage
+
+In gewone taal betekent dat:
+
+- id = uniek nummer van het medicijn
+- type = soort medicatie, bijvoorbeeld pijnstiller
+- name = naam van het medicijn, bijvoorbeeld paracetamol
+- dosage = dosering, bijvoorbeeld 500
+
+Belangrijk:
+Medication bewaart dus alleen gegevens van 1 medicijn.
+De class hoort niet te weten welke patient het medicijn heeft.
+De class hoort ook niet alle medicijnen van de app te beheren.
+
+
+4. Waarom zijn juist deze velden gekozen?
+
+Deze velden zijn gekozen omdat jij aangaf dat medicatie vooral moet bewaren:
+
+- het soort medicatie
+- de naam
+- misschien ook dosering
+
+Daarom is bewust klein begonnen.
+
+Dit is slim, omdat je eerst een eenvoudige en bruikbare basis maakt.
+Later kun je altijd uitbreiden met extra gegevens, zoals:
+
+- startdatum
+- einddatum
+- aantal keer per dag
+- opmerkingen
+- voorschrijver
+
+Door klein te beginnen, blijft de structuur helder.
+
+
+5. Welke methodes heeft Medication?
+
+Medication heeft nu methodes zoals:
+
+- getId()
+- getType()
+- setType(...)
+- getName()
+- setName(...)
+- getDosage()
+- setDosage(...)
+- getDescription()
+
+Waarom deze methodes?
+
+Omdat een object zijn gegevens moet kunnen teruggeven en, waar nodig,
+aanpassen.
+
+De getters geven informatie terug.
+De setters passen informatie aan.
+getDescription() maakt een leesbare beschrijving van 1 medicijn.
+
+
+6. Waarom zijn er setters met controle?
+
+In Medication zijn controles ingebouwd, bijvoorbeeld:
+
+- type mag niet leeg zijn
+- name mag niet leeg zijn
+- dosage moet groter zijn dan 0
+
+Waarom is dat gedaan?
+
+Omdat je wilt voorkomen dat er ongeldige medicatie-objecten ontstaan.
+
+Voorbeelden van slechte data:
+
+- een medicijn zonder naam
+- een medicijn zonder soort
+- een medicijn met dosering 0
+
+Als je die controles niet hebt, kun je later vreemde fouten krijgen in de
+app.
+
+Dit is dus een bewuste kwaliteitskeuze.
+
+
+7. Wat doet MedicationManager precies?
+
+MedicationManager beheert meerdere medicijnen.
+
+De class bevat:
+
+- een lijst met medicatie-objecten
+
+en methodes voor beheer:
+
+- getMedications()
+- addMedication(...)
+- findMedicationById(...)
+- removeMedicationById(...)
+- updateMedication(...)
+
+In gewone taal betekent dit:
+
+- lijst opvragen
+- medicijn toevoegen
+- medicijn zoeken op id
+- medicijn verwijderen
+- medicijn aanpassen
+
+
+8. Waarom is MedicationManager apart gemaakt?
+
+Omdat beheerlogica niet in Medication zelf hoort.
+
+Medication is maar 1 object.
+MedicationManager regelt de verzameling.
+
+Als je die 2 niet splitst, krijg je snel verwarring zoals:
+
+- moet 1 medicijn alle andere medicijnen kennen?
+- moet 1 medicijn zichzelf kunnen zoeken in een lijst?
+- moet 1 medicijn verantwoordelijk zijn voor verwijderen?
+
+Dat is niet logisch.
+
+Daarom is deze keuze gemaakt:
+
+- Medication = 1 medicijn
+- MedicationManager = beheer van veel medicijnen
+
+
+9. Waarom zit de lijst in MedicationManager?
+
+In MedicationManager zit:
+
+- List<Medication> medications
+
+Dat is logisch, omdat de manager de eigenaar is van de verzameling.
+
+Administration is geen eigenaar van de lijst.
+Medication is geen eigenaar van de lijst.
+
+De manager bewaart de lijst dus centraal.
+
+Dat maakt deze dingen makkelijker:
+
+- toevoegen
+- zoeken
+- verwijderen
+- aanpassen
+- later sorteren of filteren
+
+
+10. Waarom heeft MedicationManager CRUD-methodes?
+
+CRUD betekent meestal:
+
+- Create = toevoegen
+- Read = bekijken/opvragen
+- Update = aanpassen
+- Delete = verwijderen
+
+Deze bewerkingen zijn precies wat je bij medicatiebeheer nodig hebt.
+
+Daarom heeft MedicationManager methodes zoals:
+
+- addMedication(...) -> toevoegen
+- getMedications() / findMedicationById(...) -> opvragen
+- updateMedication(...) -> aanpassen
+- removeMedicationById(...) -> verwijderen
+
+Dit is een bewuste keuze om de basis van medicatiebeheer direct goed neer te
+zetten.
+
+
+11. Waarom zoekt de manager op id?
+
+Er is gekozen om medicatie te zoeken op id.
+
+Waarom?
+
+Omdat een naam niet altijd uniek is.
+Je kunt later meerdere medicijnen hebben met namen die op elkaar lijken.
+
+Een id is duidelijker voor beheer:
+
+- zoeken
+- aanpassen
+- verwijderen
+
+Dat is daarom technisch betrouwbaarder.
+
+
+12. Waarom geeft getMedications() een niet-wijzigbare lijst terug?
+
+In de huidige code geeft getMedications() een unmodifiableList terug.
+
+Dat betekent:
+
+de lijst kan van buitenaf bekeken worden, maar niet rechtstreeks aangepast
+worden.
+
+Waarom is dat slim?
+
+Omdat je wilt dat toevoegen, verwijderen en wijzigen via de manager gebeurt.
+
+Dus niet dit:
+
+medications zomaar van buiten aanpassen
+
+maar wel dit:
+
+- addMedication(...)
+- removeMedicationById(...)
+- updateMedication(...)
+
+Dat maakt het beheer veiliger en overzichtelijker.
+
+
+13. Waarom zijn foutcontroles in MedicationManager toegevoegd?
+
+Bijvoorbeeld:
+
+- addMedication(...) controleert of de medicatie niet null is
+-  updateMedication(...) en removeMedicationById(...) geven false terug als
+  het id niet bestaat
+
+Waarom?
+
+Omdat je beheerfuncties voorspelbaar wilt maken.
+
+Dat is belangrijk voor de code die de manager gebruikt.
+Die code kan dan netjes reageren met:
+
+- gelukt
+- niet gelukt
+
+Zonder rare crashes of onduidelijk gedrag.
+
+
+14. Welke ontwerpkeuze is bewust NIET gemaakt?
+
+Er is bewust nog geen rol-logica in MedicationManager gezet.
+
+Dus bijvoorbeeld niet:
+
+- huisarts mag wel toevoegen
+- tandarts mag niet verwijderen
+
+Waarom is dat expres nog niet in deze class gezet?
+
+Omdat rechten en rollen een andere verantwoordelijkheid zijn dan
+medicatiebeheer.
+
+MedicationManager moet weten hoe medicatie beheerd wordt.
+MedicationManager hoeft niet te weten welke gebruiker welke rechten heeft.
+
+Dat is een belangrijke scheiding.
+
+
+15. Wat bestuurt Administration?
+
+Administration bestuurt:
+
+- het menu
+- de keuzes van de gebruiker
+- de invoer
+- welke actie op welk moment uitgevoerd wordt
+
+Administration hoort dus te bepalen:
+
+- welke optie de gebruiker kiest
+- of we naar een submenu gaan
+- welke manager moet worden aangeroepen
+
+Administration hoort niet:
+
+- medicatie intern te bewaren
+- zelf een medicatielijst te beheren
+- zelf de logica van toevoegen/verwijderen te bezitten
+
+
+16. Wat bestuurt MedicationManager?
+
+MedicationManager bestuurt:
+
+- de lijst met medicatie
+- de bewerkingen op die lijst
+
+Dus:
+
+- toevoegen
+- zoeken
+- wijzigen
+- verwijderen
+
+Dat is de kern van de class.
+
+
+17. Wat bestuurt Medication?
+
+Medication bestuurt niets op applicatieniveau.
+
+Medication bewaart alleen de toestand van 1 medicijn.
+
+Dus:
+
+- welke naam het heeft
+- welk type het heeft
+- welke dosering het heeft
+
+en het beschermt die toestand met basisvalidatie.
+
+
+18. Wat bestuurt Patient?
+
+Op dit moment bestuurt Patient vooral:
+
+- de gegevens van 1 patient
+- BMI-berekening
+- weergave van patientgegevens
+- zijn eigen MedicationManager
+
+Waarom is dat logisch?
+
+Omdat medicatie bij een patient hoort.
+Niet bij de hele applicatie los.
+
+Daarom is Patient nu uitgebreid met:
+
+- private MedicationManager medicationManager;
+- een constructorregel die een nieuwe MedicationManager maakt
+- getMedicationManager()
+
+Daardoor heeft elke patient zijn eigen medicatiebeheer.
+
+Het ontwerp is nu:
+
+- 1 Patient
+- 1 MedicationManager
+- daarin meerdere Medication-objecten
+
+
+19. Wat bestuurt PatientManager?
+
+PatientManager bestuurt:
+
+- de lijst met patienten
+- de huidige geselecteerde patient
+- het kiezen van een patient op id
+- het vullen van voorbeelddata voor patienten
+- het koppelen van voorbeeldmedicatie aan de juiste patienten
+
+PatientManager hoort dus niets te doen met losse medicatiegegevens,
+behalve via de patienten die hij aanmaakt.
+
+In de huidige code doet PatientManager dat op een logische manier:
+
+- eerst een Patient-object maken
+- daarna via getMedicationManager() voorbeeldmedicatie toevoegen
+- daarna de patient aan de patientenlijst toevoegen
+
+Dat is handig als startdata, omdat de app dan direct iets kan tonen en
+testen.
+
+
+20. Hoe werken deze classes samen?
+
+De logische samenwerking is:
+
+- Administration vraagt iets aan de gebruiker
+- Administration roept de juiste manager aan
+- PatientManager levert de huidige patient
+- de huidige patient heeft een eigen MedicationManager
+- MedicationManager beheert de medicijnen van die patient
+- elk medicijn is een Medication-object
+
+In eenvoudige vorm:
+
+Administration -> PatientManager -> Patient -> MedicationManager ->
+Medication
+
+Dit is een heel logische OOP-keten.
+
+
+21. Waarom is dit OOP?
+
+OOP betekent objectgeorienteerd programmeren.
+
+Dat houdt in dat je de software opbouwt met objecten die elk:
+
+- gegevens hebben
+- gedrag hebben
+- een eigen verantwoordelijkheid hebben
+
+In dit project zie je dat duidelijk:
+
+- Patient is een object
+- Medication is een object
+- PatientManager is een object
+- MedicationManager is een object
+- User is een object
+
+Elk object heeft eigen data en eigen methodes.
+
+
+22. Welke OOP-principes zijn hier toegepast?
+
+Er zijn meerdere OOP-principes zichtbaar.
+
+1. Encapsulation
+
+De data zit in de class zelf, bijvoorbeeld:
+
+- Medication bewaart zijn eigen velden
+- MedicationManager bewaart zijn eigen lijst
+
+Je werkt met methodes om die data te lezen of aan te passen.
+
+Dat voorkomt dat overal in het programma zomaar direct alles aangepast
+wordt.
+
+
+2. Single Responsibility
+
+Elke class heeft 1 hoofdtaak:
+
+- Medication = 1 medicijn beschrijven
+- MedicationManager = medicatie beheren
+- Patient = 1 patient beschrijven
+- PatientManager = patienten beheren
+- Administration = menu en invoer regelen
+
+Dit is een heel belangrijke ontwerpkeuze.
+
+
+3. Samenwerking tussen objecten
+
+Objecten werken samen in plaats van dat 1 class alles doet.
+
+Bijvoorbeeld:
+
+- Administration doet geen medicatiebeheer zelf
+- het roept daar een manager voor aan
+
+Dat is precies hoe OOP vaak sterk wordt toegepast.
+
+
+4. Informatie verbergen
+
+De details van hoe de medicatielijst wordt beheerd, zitten in
+MedicationManager.
+Andere classes hoeven die details niet allemaal te kennen.
+
+Dat maakt de code rustiger en beter onderhoudbaar.
+
+
+23. Waarom is OOP hier nuttig?
+
+OOP is hier nuttig omdat de app uit duidelijke onderdelen bestaat:
+
+- gebruikers
+- patienten
+- medicijnen
+- beheer
+- menu's
+
+Dat zijn natuurlijke objecten en verantwoordelijkheden.
+
+Zonder OOP zou snel alles in 1 grote class belanden.
+Dan krijg je rommelige code.
+
+
+24. Voordelen van deze aanpak
+
+Deze aanpak heeft veel voordelen:
+
+1. De code is begrijpelijker
+
+Je weet sneller waar iets hoort:
+
+- medicijngegevens in Medication
+- medicatiebeheer in MedicationManager
+- menu in Administration
+
+
+2. De code is makkelijker uit te breiden
+
+Later kun je eenvoudiger toevoegen:
+
+- meer medicatie per patient
+- rollen zoals huisarts en tandarts
+- rechten op toevoegen of verwijderen
+- consulten
+- extra medicatiegegevens
+
+
+3. Minder kans op rommel in Administration
+
+Administration blijft een regie-class.
+Dat voorkomt dat daar opnieuw alle logica wordt opgehoopt.
+
+
+4. Makkelijker testen
+
+Je kunt gedrag van MedicationManager apart testen:
+
+- toevoegen
+- zoeken
+- aanpassen
+- verwijderen
+
+Zonder dat je meteen het hele menu hoeft te draaien.
+
+
+5. Betere foutcontrole
+
+Doordat validatie in de juiste classes zit, vang je fouten eerder af.
+
+Bijvoorbeeld:
+
+- lege naam
+- lege soort
+- ongeldige dosering
+- niet-bestaand id
+
+
+25. Waarom is dit ook goed voor later met rollen?
+
+Jij gaf aan dat later rollen zoals huisarts en tandarts erbij komen.
+
+Juist daarom is deze structuur goed.
+
+Want dan kun je later zeggen:
+
+- Administration controleert welke rol actief is
+- of een aparte rechtenlaag doet dat
+- daarna wordt pas MedicationManager aangeroepen
+
+Zo blijven deze 2 dingen gescheiden:
+
+- wat mag iemand doen?
+- hoe werkt medicatiebeheer technisch?
+
+Dat is een sterke ontwerpkeuze.
+
+Dat is ook belangrijk voor toekomstige functies zoals:
+
+- huisarts schrijft medicatie voor
+- huisarts schrijft consultnotities
+- tandarts mag alleen bepaalde acties uitvoeren
+
+De rol bepaalt dan wie iets mag doen.
+MedicationManager blijft alleen verantwoordelijk voor hoe medicatie
+technisch wordt beheerd.
+
+
+26. Wat is de belangrijkste ontwerpbeslissing voor de volgende stap?
+
+Die ontwerpbeslissing is inmiddels uitgevoerd:
+
+MedicationManager is aan Patient gekoppeld.
+
+Waarom was dat belangrijk?
+
+Omdat medicatie eigendom is van een patient.
+
+Dus niet:
+
+1 globale medicatielijst voor de hele app
+
+maar wel:
+
+elke patient heeft zijn eigen medicaties
+
+Dat maakt het model realistischer en logischer.
+
+De eerstvolgende stap is nu:
+
+- het menu aanpassen
+- een medicatiesubmenu maken
+- later rollen en consulten toevoegen zonder de modelstructuur te breken
+
+
+27. Korte samenvatting
+
+Medication en MedicationManager zijn opgesplitst omdat data en beheer niet
+dezelfde taak zijn.
+
+Medication:
+
+- bewaart 1 medicijn
+- bevat naam, soort en dosering
+- controleert of de gegevens geldig zijn
+
+MedicationManager:
+
+- bewaart een lijst met medicijnen
+- kan toevoegen, zoeken, aanpassen en verwijderen
+- schermt de lijst logisch af
+
+Administration:
+
+- toont menu's
+- leest invoer
+- beslist welke actie uitgevoerd wordt
+
+Patient en PatientManager:
+
+- blijven verantwoordelijk voor patienten
+- en zijn nu uitgebreid zodat medicatie per patient gekoppeld is
+
+Deze opbouw is een voorbeeld van OOP, omdat objecten ieder hun eigen
+gegevens,
+gedrag en verantwoordelijkheid hebben.
+
+
+28. Eindconclusie
+
+De keuze voor Medication en MedicationManager is gemaakt om de code klein,
+duidelijk en uitbreidbaar te houden.
+
+Het ontwerp is bewust gesplitst in:
+
+- data-objecten
+- beheerobjecten
+- menu-objecten
+
+Dat geeft een nette basis voor de volgende stap:
+
+- medicatie via het menu beheren
+- later rollen toevoegen
+- later consulten toevoegen
+- zonder dat de structuur opnieuw onoverzichtelijk wordt

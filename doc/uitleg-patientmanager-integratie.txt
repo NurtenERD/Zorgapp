@@ -1,0 +1,447 @@
+﻿Uitleg: waarom en hoe PatientManager is geintegreerd
+
+1. Wat was de situatie eerst?
+
+Eerst stond bijna alles in de class Administration.
+Administration deed toen deze dingen:
+
+- de ingelogde gebruiker bewaren
+- het menu tonen
+- invoer van de gebruiker lezen
+- een lijst met patienten bijhouden
+- onthouden welke patient op dit moment gekozen is
+- een patient zoeken op id
+
+Dat betekent dat 1 class te veel verantwoordelijkheid had.
+
+
+2. Waarom is dat een probleem?
+
+Als 1 class te veel verschillende taken heeft, ontstaan er snel problemen:
+
+- de class wordt langer en moeilijker te begrijpen
+- fouten zijn lastiger te vinden
+- aanpassen wordt gevaarlijker, omdat je snel iets anders stuk maakt
+- code opnieuw gebruiken wordt moeilijk
+
+Administration is eigenlijk bedoeld voor het menu en de bediening van de
+app.
+Administration hoort dus niet ook alle patientgegevens te beheren.
+
+Daarom was de nieuwe class PatientManager nodig.
+
+
+3. Wat is het doel van PatientManager?
+
+PatientManager heeft 1 duidelijke taak:
+het beheren van patienten.
+
+Dat betekent:
+
+- de patientenlijst bewaren
+- onthouden welke patient momenteel geselecteerd is
+- een patient kiezen op basis van een id
+
+Door dat in een aparte class te zetten, wordt de code logischer verdeeld.
+
+
+4. Welke regel is belangrijk om te onthouden?
+
+Een goede vuistregel is:
+
+Elke class moet liefst 1 hoofdtaak hebben.
+
+In dit project geldt dan:
+
+- Administration = menu en invoer
+- PatientManager = patienten beheren
+- Patient = gegevens en berekeningen van 1 patient
+- User = gegevens van de gebruiker
+
+
+5. Welke code stond eerst op de verkeerde plek?
+
+In Administration stonden eerst deze onderdelen:
+
+- List<Patient> patients;
+- Patient currentPatient;
+- alle regels met new Patient(...)
+- de lus die een patient op id zocht
+
+Deze code hoorde inhoudelijk niet bij menu-afhandeling, maar bij
+patientbeheer.
+Dus die code moest verplaatst worden naar PatientManager.
+
+
+6. Wat is stap 1 van de verandering?
+
+Stap 1 was: bedenken wat PatientManager precies moet bevatten.
+
+We hebben vastgesteld dat PatientManager minimaal nodig heeft:
+
+- een lijst met patienten
+- de huidige patient
+- een constructor die de beginlijst maakt
+- een methode om de lijst op te vragen
+- een methode om de huidige patient op te vragen
+- een methode om een patient te selecteren op id
+
+Dat is belangrijk, omdat je anders wel een nieuwe class maakt, maar nog geen
+duidelijke taakverdeling hebt.
+
+
+7. Wat is stap 2 van de verandering?
+
+Stap 2 was: velden toevoegen aan PatientManager.
+
+Deze velden zijn toegevoegd:
+
+- private final List<Patient> patients;
+- private Patient currentPatient;
+
+Waarom zijn die nodig?
+
+- patients bevat alle patienten van de app
+- currentPatient onthoudt welke patient nu actief is
+
+Zonder deze velden kan PatientManager niets beheren.
+
+
+8. Wat is stap 3 van de verandering?
+
+Stap 3 was: de patienten aanmaken in de constructor van PatientManager.
+
+Daar zijn alle regels terechtgekomen zoals:
+
+- currentPatient = new Patient(...)
+- patients.add(...)
+
+Waarom moest dat?
+
+Omdat het aanmaken van patienten onderdeel is van patientbeheer.
+Dat hoort dus niet in Administration thuis.
+
+Het voordeel is nu:
+
+- alle startdata van patienten staat op 1 plek
+-  als je later patienten wilt toevoegen of wijzigen, weet je direct waar
+  dat moet
+
+
+9. Wat is stap 4 van de verandering?
+
+Stap 4 was: methodes toevoegen aan PatientManager.
+
+Die methodes zijn:
+
+- getPatients()
+- getCurrentPatient()
+- selectPatientById(int id)
+
+Waarom zijn deze methodes nodig?
+
+Omdat Administration niet meer rechtstreeks in de patientdata moet rommelen.
+Administration moet iets kunnen vragen aan PatientManager, in plaats van
+alles zelf te doen.
+
+
+10. Wat doet getPatients()?
+
+getPatients() geeft de lijst met patienten terug.
+
+Waarom is dat nodig?
+
+Omdat het menu alle patienten moet kunnen tonen.
+Administration gebruikt die lijst alleen om namen en ids af te drukken.
+
+Belangrijk idee:
+Administration gebruikt de gegevens, maar beheert ze niet meer zelf.
+
+
+11. Wat doet getCurrentPatient()?
+
+getCurrentPatient() geeft de momenteel gekozen patient terug.
+
+Waarom is dat nodig?
+
+Omdat het menu moet weten:
+
+- welke patient nu actief is
+- van welke patient de gegevens getoond moeten worden
+- van welke patient BMI berekend moet worden
+
+Ook hier geldt:
+Administration vraagt informatie op, maar bewaart die informatie niet meer
+zelf.
+
+
+12. Wat doet selectPatientById(int id)?
+
+Deze methode zoekt in de patientenlijst naar een patient met hetzelfde id.
+
+Als de patient gevonden wordt:
+
+- currentPatient wordt aangepast
+- de methode geeft true terug
+
+Als de patient niet gevonden wordt:
+
+- currentPatient blijft zoals hij was
+- de methode geeft false terug
+
+Waarom is dat slim?
+
+Omdat je dan op 1 centrale plek bepaalt hoe een patient geselecteerd wordt.
+Je hoeft die logica niet steeds opnieuw in andere classes te schrijven.
+
+
+13. Wat is stap 5 van de verandering?
+
+Stap 5 was: Administration opruimen.
+
+Daar zijn deze oude onderdelen weggehaald:
+
+- List<Patient> patients;
+- Patient currentPatient;
+- alle new Patient(...)
+- de zoeklus voor selectie op id
+
+Waarom moesten die weg?
+
+Omdat die code anders dubbel zou bestaan:
+
+- een keer in Administration
+- een keer in PatientManager
+
+Dubbele logica is gevaarlijk, want dan kunnen delen van het programma elkaar
+tegenspreken.
+
+
+14. Wat is stap 6 van de verandering?
+
+Stap 6 was: in Administration een PatientManager toevoegen.
+
+Dat is gedaan met:
+
+- PatientManager patientManager;
+
+en in de constructor:
+
+- patientManager = new PatientManager();
+
+Waarom is dat nodig?
+
+Omdat Administration nu een andere class nodig heeft die het patientbeheer
+uitvoert.
+Administration werkt nu dus samen met PatientManager.
+
+
+15. Wat veranderde in het tonen van de patientenlijst?
+
+Eerst liep Administration direct door zijn eigen lijst heen.
+
+Nu gebeurt dat via:
+
+- patientManager.getPatients()
+
+Waarom is dat beter?
+
+Omdat Administration niet meer hoeft te weten waar de lijst precies
+opgeslagen wordt.
+Dat detail zit nu verborgen in PatientManager.
+
+
+16. Wat veranderde bij Current patient?
+
+Eerst gebruikte Administration direct:
+
+- currentPatient.fullName()
+
+Nu gebruikt Administration:
+
+- patientManager.getCurrentPatient().fullName()
+
+Waarom is dat beter?
+
+Omdat de huidige patient nu beheerd wordt door PatientManager.
+Administration vraagt alleen op wie de huidige patient is.
+
+
+17. Wat veranderde bij View patient data?
+
+Eerst deed Administration:
+
+- currentPatient.viewData();
+
+Nu doet Administration:
+
+- patientManager.getCurrentPatient().viewData();
+
+Waarom is dat belangrijk?
+
+Omdat Administration niet zelf de huidige patient meer bewaart.
+De bron van waarheid ligt nu in PatientManager.
+
+
+18. Wat veranderde bij BMI tonen?
+
+Eerst gebeurde BMI tonen rechtstreeks via currentPatient.
+
+Nu gebeurt het via:
+
+- patientManager.getCurrentPatient()
+
+Waarom?
+
+Omdat alle acties die met de gekozen patient te maken hebben, eerst moeten
+vragen welke patient actief is.
+Die verantwoordelijkheid ligt nu op 1 plek.
+
+
+19. Wat veranderde bij het selecteren van een patient?
+
+Eerst stond in Administration zelf een hele lus:
+
+- door alle patienten lopen
+- id vergelijken
+- currentPatient aanpassen
+- onthouden of er iets gevonden was
+
+Nu gebeurt dat met 1 regel hoofdlogica:
+
+- patientManager.selectPatientById(selectedId)
+
+Waarom is dat beter?
+
+Omdat de zoeklogica nu in de juiste class zit.
+Administration hoeft niet te weten hoe zoeken werkt.
+Administration hoeft alleen te weten of het gelukt is.
+
+
+20. Waarom maakt dit de code makkelijker?
+
+Door deze verandering wordt de code makkelijker op 3 manieren:
+
+1. Je begrijpt sneller waar iets hoort.
+   Voor patientlogica kijk je in PatientManager.
+   Voor het menu kijk je in Administration.
+
+2. Je kunt makkelijker uitbreiden.
+   Bijvoorbeeld als je later wilt toevoegen:
+   - patient toevoegen
+   - patient verwijderen
+   - zoeken op achternaam
+
+   Dan weet je dat dit in PatientManager moet komen.
+
+3. Je voorkomt rommel in Administration.
+   Het menu blijft overzichtelijk en korter.
+
+
+21. Wat is hier het belangrijkste programmeeridee?
+
+Het belangrijkste idee is:
+
+Verdeel verantwoordelijkheden over de juiste classes.
+
+Dus niet:
+"1 class doet alles"
+
+Maar wel:
+
+- een class voor menu
+- een class voor patientbeheer
+- een class voor 1 patient
+
+Dat heet in de praktijk vaak: zorgen voor een duidelijke taakverdeling.
+
+
+22. Waarom was deze verandering nodig, ook al werkte de app al?
+
+Soms werkt code technisch wel, maar is de structuur nog niet goed.
+
+Dat is belangrijk om te begrijpen:
+
+Werkende code is niet automatisch goede code.
+
+Deze verandering was nodig omdat:
+
+- de nieuwe class PatientManager anders leeg zou blijven
+- Administration te veel taken had
+- toekomstige uitbreidingen lastig zouden worden
+
+Dus de verandering was niet alleen voor "nu", maar ook voor later.
+
+
+23. Wat heb je hier concreet van geleerd?
+
+Je hebt hier een belangrijk patroon geleerd:
+
+1. Zoek welke class te veel doet.
+2. Bepaal welke logica eigenlijk bij een nieuwe class hoort.
+3. Verplaats de data en methodes stap voor stap.
+4. Laat de oude class daarna samenwerken met de nieuwe class.
+5. Controleer of het programma nog hetzelfde werkt.
+
+Dit is een heel nuttige manier van denken bij programmeren.
+
+
+24. Kort samengevat
+
+De verandering was nodig omdat Administration te veel taken had.
+PatientManager is toegevoegd om het beheer van patienten op 1 logische plek
+te zetten.
+
+Daarom zijn:
+
+- de patientenlijst
+- de huidige patient
+- de selectie op id
+
+verplaatst naar PatientManager.
+
+Administration gebruikt nu PatientManager in plaats van alles zelf te doen.
+
+Daardoor is de code:
+
+- duidelijker
+- netter verdeeld
+- makkelijker uit te breiden
+- makkelijker te begrijpen
+
+
+25. Verdere uitbreiding in dit project
+
+Na deze stap is het model verder uitgebreid met medicatie.
+
+Daarbij zijn deze keuzes gemaakt:
+
+- Patient heeft nu een eigen MedicationManager
+- elke patient kan dus zijn eigen medicaties hebben
+- PatientManager vult nu ook voorbeeldmedicatie voor sommige patienten
+
+Waarom past dat goed bij deze eerdere verandering?
+
+Omdat PatientManager al verantwoordelijk was voor het opbouwen van de
+voorbeelddata van patienten.
+Nu bouwt die class dus niet alleen patienten op, maar koppelt hij ook bij
+sommige patienten voorbeeldmedicatie.
+
+Belangrijk:
+PatientManager beheert nog steeds niet de interne medicatielogica zelf.
+Die blijft in MedicationManager zitten.
+
+
+26. Wat is een goede volgende stap om verder te leren?
+
+Een goede volgende oefening is:
+
+Voeg zelf een nieuwe methode toe aan PatientManager, bijvoorbeeld:
+
+- findPatientBySurname(String surname)
+of
+- addPatient(Patient patient)
+
+Dan oefen je verder met dezelfde denkwijze:
+
+patientbeheer hoort in PatientManager, niet in Administration.

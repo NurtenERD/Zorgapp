@@ -1,0 +1,304 @@
+﻿Engels -> Nederlands
+Woordenlijst van Engelstalige namen in de huidige code
+
+Let op:
+Dit bestand verandert geen code.
+Het is alleen een vertaaloverzicht van classnamen, methodenamen, veldnamen,
+constanten, Java-termen en andere Engelstalige benamingen die nu in het
+project staan.
+
+
+1. Klassen
+
+Administration -> Beheer / Administratie
+Medication -> Medicatie
+MedicationManager -> Medicatiebeheer / MedicatieManager
+Patient -> Patient
+PatientManager -> Patientbeheer / PatientManager
+User -> Gebruiker
+ZorgApp -> ZorgApp
+
+
+2. Methoden
+
+main -> hoofdprogramma / startpunt
+menu -> menu
+
+getId -> haalIdOp / geefId
+getType -> haalSoortOp / geefSoort
+setType -> stelSoortIn
+getName -> haalNaamOp / geefNaam
+setName -> stelNaamIn
+getDosage -> haalDoseringOp / geefDosering
+setDosage -> stelDoseringIn
+getDescription -> haalBeschrijvingOp / geefBeschrijving
+
+getMedications -> haalMedicatiesOp / geefMedicaties
+addMedication -> voegMedicatieToe
+findMedicationById -> zoekMedicatieOpId
+removeMedicationById -> verwijderMedicatieOpId
+updateMedication -> wijzigMedicatie / werkMedicatieBij
+
+getPatients -> haalPatientenOp / geefPatienten
+getCurrentPatient -> haalHuidigePatientOp / geefHuidigePatient
+selectPatientById -> selecteerPatientOpId
+
+getSurname -> haalAchternaamOp / geefAchternaam
+getFirstName -> haalVoornaamOp / geefVoornaam
+getHeight -> haalLengteOp / geefLengte
+getWeight -> haalGewichtOp / geefGewicht
+getAge -> haalLeeftijdOp / geefLeeftijd
+calculateBmi -> berekenBmi
+viewData -> toonGegevens
+fullName -> volledigeNaam
+
+getUserName -> haalGebruikersnaamOp / geefGebruikersnaam
+getUserID -> haalGebruikersIdOp / geefGebruikersId
+
+
+3. Velden en variabelen
+
+id -> id
+type -> soort
+name -> naam
+dosage -> dosering
+
+medications -> medicaties
+medication -> medicatie
+
+patients -> patienten
+patient -> patient
+currentPatient -> huidigePatient
+
+surname -> achternaam
+firstName -> voornaam
+dateOfBirth -> geboortedatum
+height -> lengte
+weight -> gewicht
+
+user -> gebruiker
+currentUser -> huidigeGebruiker
+userName -> gebruikersnaam
+userID -> gebruikersId
+
+administration -> beheer / administratie
+
+scanner -> invoerLezer / scanner
+choice -> keuze
+selectedId -> gekozenId / geselecteerdeId
+nextCycle -> volgendeRonde / doorgaan
+found -> gevonden
+
+
+4. Constanten
+
+STOP -> STOP / STOPPEN
+VIEW -> BEKIJK / TONEN
+BMI -> BMI
+SELECT -> SELECTEER / KIES
+
+RETURN -> TERUG
+SURNAME -> ACHTERNAAM
+FIRSTNAME -> VOORNAAM
+DATEOFBIRTH -> GEBOORTEDATUM
+
+
+5. Engelstalige zinnen en losse woorden in de output
+
+Current user -> Huidige gebruiker
+STOP -> STOP / STOPPEN
+View patient data -> Toon patientgegevens
+View patient BMI -> Toon BMI van patient
+Select patient -> Selecteer patient
+Patient id -> Patient id
+
+
+6. Engelse woorden uit Java-bibliotheken
+
+Deze namen komen uit Java zelf en hernoem je normaal niet:
+
+LocalDate -> datumtype uit Java
+Period -> periode uit Java
+List -> lijst
+ArrayList -> dynamische lijst
+Collections -> collectiehulpmethoden
+Scanner -> invoerlezer
+InputMismatchException -> invoerfout-uitzondering
+IllegalArgumentException -> uitzondering bij ongeldig argument
+String -> tekst
+System.out -> standaarduitvoer
+Math -> rekenhulpmiddelen uit Java
+
+
+7. Engelse Java-methoden uit bibliotheken
+
+Ook deze namen komen uit Java zelf.
+Je hernoemt ze normaal niet, maar het is wel handig om de betekenis te
+kennen.
+
+format -> opmaken / formatteren
+printf -> geformatteerd afdrukken
+print -> afdrukken
+println -> afdrukken met nieuwe regel
+repeat -> herhalen
+nextInt -> volgend geheel getal lezen
+nextLine -> volgende regel lezen
+close -> sluiten
+of -> maak datum van
+now -> nu
+between -> tussen
+size -> grootte / aantal
+add -> toevoegen
+remove -> verwijderen
+get -> ophalen
+isBlank -> is leeg
+unmodifiableList -> niet-wijzigbare lijst
+
+
+8. Java-sleutelwoorden en vaste codewoorden
+
+Dit zijn woorden uit de Java-taal zelf.
+Je vertaalt ze om te begrijpen wat ze betekenen, maar je verandert ze niet
+in de code.
+
+class -> klasse
+public -> openbaar
+private -> prive
+static -> statisch
+final -> definitief / niet meer aanpasbaar
+void -> geen terugkeerwaarde
+return -> geef terug
+new -> maak nieuw object
+if -> als
+else -> anders
+for -> voor / herhaal-lus
+while -> zolang
+switch -> kies / schakel
+case -> geval
+default -> standaardgeval
+break -> stop / verbreek
+continue -> ga verder
+try -> probeer
+catch -> vang op
+throw -> gooi een fout / werp een exceptie op
+import -> importeer
+package -> pakket
+null -> geen waarde / leeg object
+true -> waar
+false -> onwaar
+
+
+9. Engelstalige namen uit standaardvariabelen en parameters
+
+args -> argumenten
+e -> exceptie / foutobject
+
+
+10. Engelstalige zinnen en losse woorden in de output
+
+Current user -> Huidige gebruiker
+STOP -> STOP / STOPPEN
+View patient data -> Toon patientgegevens
+View patient BMI -> Toon BMI van patient
+Select patient -> Selecteer patient
+Patient id -> Patient id
+
+
+11. Engelstalige woorden uit package- en bestandsnamen
+
+app -> applicatie
+menu -> menu
+model -> model
+service -> service / dienstlaag
+package-info -> pakketinformatie
+README -> leesmij
+workspace -> werkruimte
+misc -> divers / overig
+modules -> modules
+libraries -> bibliotheken
+inspectionProfiles -> inspectieprofielen
+
+
+12. Praktische vertaalkeuzes
+
+Sommige Engelse namen hebben meerdere goede Nederlandse varianten.
+Dit zijn de beste keuzes voor jouw project:
+
+Medication -> Medicatie
+MedicationManager -> MedicatieManager
+PatientManager -> PatientManager of PatientBeheer
+getDescription -> getBeschrijving of haalBeschrijvingOp
+viewData -> toonGegevens
+fullName -> volledigeNaam
+currentPatient -> huidigePatient
+currentUser -> huidigeGebruiker
+selectPatientById -> selecteerPatientOpId
+updateMedication -> wijzigMedicatie
+
+
+13. Aanbevolen consistente stijl
+
+Als je later de code echt wilt hernoemen, houd dan 1 stijl aan.
+
+Goede stijl A:
+
+getName
+getDosage
+getPatients
+
+Dit is de bestaande Java-stijl.
+
+Goede stijl B:
+
+haalNaamOp
+haalDoseringOp
+haalPatientenOp
+
+Dit is volledig Nederlands.
+
+Belangrijk:
+Meng deze stijlen liever niet door elkaar.
+
+
+14. Wat je wel en niet hernoemt
+
+Wel logisch om later te hernoemen als jij de code wilt vernederlandsen:
+
+Medication
+MedicationManager
+getDescription
+viewData
+fullName
+currentUser
+currentPatient
+selectedId
+choice
+
+Normaal niet hernoemen, maar wel begrijpen:
+
+void
+throw
+return
+new
+null
+true
+false
+IllegalArgumentException
+InputMismatchException
+LocalDate
+ArrayList
+List
+Scanner
+
+
+15. Kort advies
+
+Als je de code later wilt vernederlandsen, begin dan in deze volgorde:
+
+1. zichtbare teksten in output
+2. methodenamen
+3. veldnamen
+4. classnamen
+
+Die volgorde is logisch, omdat classnamen en methodenamen meer gevolgen
+hebben voor de rest van de code.

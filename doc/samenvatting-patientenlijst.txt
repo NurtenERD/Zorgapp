@@ -1,0 +1,640 @@
+﻿PORTFOLIOVERSIE KORT
+
+In deze opdracht heb ik eerst de BMI-berekening gemaakt in de User-klasse.
+In
+src\Zorgapp\model\User.java heb ik daarvoor de methode calculateBmi()
+gebruikt. Die rekent BMI uit met de formule gewicht / (lengte * lengte).
+Daarna
+heb ik in de applicatie gekeken waar die berekening werd aangeroepen. In
+src\Zorgapp\app\ZorgApp.java stond eerst een losse outputregel voor BMI, maar
+de BMI wordt nu vooral gebruikt in het menu in
+src\Zorgapp\menu\Administration.java bij de keuze "View user BMI".
+
+Daarna heb ik de applicatie uitgebreid van 1 patient naar een
+patientenlijst.
+Ik heb een List<Patient> toegevoegd, de lijst aangemaakt met new
+ArrayList<>(),
+en meerdere patienten aan die lijst toegevoegd. Vervolgens heb ik met een
+for-loop door de hele lijst geloopt om alle patienten als overzicht in de
+console te tonen. Daarmee laat ik zien dat ik objecten in een lijst kan
+opslaan, een lijst kan uitlezen en gegevens van meerdere objecten in de
+output
+kan weergeven.
+
+SIMPELE FLOW VAN MIJN AANPASSINGEN
+
+1. BMI-berekening gemaakt
+   Bestand: src\Zorgapp\model\User.java
+   Aangepast: methode calculateBmi()
+   Doel: BMI berekenen met gewicht / (lengte * lengte)
+
+   Flow:
+   User
+   -> heeft weight en height
+   -> calculateBmi()
+   -> geeft BMI terug
+
+2. BMI in de app gebruikt
+   Bestanden:
+   - src\Zorgapp\app\ZorgApp.java
+   - src\Zorgapp\menu\Administration.java
+
+   Flow:
+   ZorgApp
+   -> maakt User aan
+   -> geeft User door aan Administration
+   -> Administration gebruikt currentUser.calculateBmi()
+   -> BMI komt in beeld bij menu-optie BMI
+
+3. Van 1 patient naar patientenlijst gegaan
+   Bestand: src\Zorgapp\menu\Administration.java
+   Aangepast:
+   - List<Patient> patients toegevoegd
+   - patients = new ArrayList<>() toegevoegd
+   - meerdere patients.add(...) regels toegevoegd
+
+   Flow:
+   Administration
+   -> maakt lege lijst patients
+   -> maakt currentPatient
+   -> voegt currentPatient toe aan patients
+   -> voegt extra patienten toe
+
+4. Patienten tonen met for-loop
+   Bestand: src\Zorgapp\menu\Administration.java
+   Aangepast: for-loop in menu()
+
+   Flow:
+   patients
+   -> for-loop loopt door alle patienten
+   -> patient.fullName()
+   -> namen worden als lijst in console getoond
+
+HELE KETEN IN 1 OVERZICHT
+
+src\Zorgapp\model\User.java
+-> BMI berekenen
+
+src\Zorgapp\app\ZorgApp.java
+-> gebruiker aanmaken
+-> Administration starten
+
+src\Zorgapp\menu\Administration.java
+-> patientenlijst maken
+-> patienten toevoegen
+-> for-loop gebruiken
+-> patienten tonen
+-> BMI tonen via menu
+
+THINK MAKE CHECK
+
+STAP 1. BMI toevoegen
+
+Think
+- Waar hoort een BMI-berekening thuis?
+- In welke class staan gewicht en lengte al?
+- Moet BMI in User of in Administration komen?
+- Hoe was de formule ook alweer?
+
+Make
+- Ik heb in src\Zorgapp\model\User.java de methode calculateBmi() gebruikt.
+- Daarin wordt BMI berekend met:
+  weight / (height * height) lengthe / (gewicht*gewicht)
+
+Voorbeeld:
+public double calculateBmi() {
+    return weight / (height * height);
+}
+
+Check
+- Staat de methode in User.java?
+- Gebruikt de formule weight en height?
+- Komt er een BMI-waarde uit als ik de methode aanroep?
+
+
+STAP 2. BMI gebruiken in de app
+
+Think
+- Waar wil ik de BMI laten zien?
+- Wil ik dat direct bij het starten, of via het menu?
+- Welke code moet de methode calculateBmi() aanroepen?
+
+Make
+- In de app wordt de User aangemaakt in src\Zorgapp\app\ZorgApp.java
+-  In src\Zorgapp\menu\Administration.java wordt currentUser.calculateBmi()
+  gebruikt bij de BMI-menuoptie
+
+Voorbeeld:
+System.out.printf("BMI of %s: %.2f%n", currentUser.getUserName(), currentUser.calculateBmi());
+
+Check
+- Komt de BMI in beeld als ik voor BMI kies in het menu?
+- Wordt de juiste gebruiker gebruikt?
+- Geeft de app geen foutmelding bij calculateBmi()?
+
+
+STAP 3. Patientenlijst toevoegen
+
+Think
+- Waarom is 1 patient niet genoeg?
+- Hoe kan ik meerdere patienten opslaan?
+- Welk type heb ik nodig voor een lijst?
+- Welke imports heb ik nodig?
+
+Make
+- Ik heb in src\Zorgapp\menu\Administration.java een lijst toegevoegd:
+  List<Patient> patients;
+- Ik heb ook de imports toegevoegd:
+  import java.util.List;
+  import java.util.ArrayList;
+
+Voorbeeld:
+List<Patient> patients;
+
+Check
+- Staat List<Patient> patients; in de class?
+- Heb ik List en ArrayList geimporteerd?
+- Staat de lijst niet per ongeluk in een methode, maar als classveld?
+
+
+STAP 4. Lijst aanmaken
+
+Think
+- Is declareren hetzelfde als aanmaken?
+- Bestaat de lijst al echt als ik alleen List<Patient> patients; schrijf?
+- Waar moet ik new ArrayList<>() zetten?
+
+Make
+- In de constructor van Administration heb ik de lijst echt aangemaakt:
+  patients = new ArrayList<>();
+
+Voorbeeld:
+patients = new ArrayList<>();
+
+Check
+- Staat deze regel in de constructor?
+- Gebruik ik new ArrayList<>() en niet alleen List<Patient> patients;?
+- Kan ik nu patients.add(...) gebruiken?
+
+
+STAP 5. Eerste patient toevoegen
+
+Think
+- Wat is het verschil tussen currentPatient en patients?
+- Hoe maak ik 1 patient-object?
+- Hoe krijg ik die patient ook in de lijst?
+
+Make
+- Ik heb eerst een actieve patient gemaakt:
+  currentPatient = new Patient(...)
+- Daarna heb ik die toegevoegd aan de lijst:
+  patients.add(currentPatient);
+
+Voorbeeld:
+currentPatient = new Patient(1, "Reus", "Sara", LocalDate.of(2000, 1, 29));
+patients.add(currentPatient);
+
+Check
+- Bestaat currentPatient?
+- Heb ik patients.add(currentPatient); echt toegevoegd?
+- Zit de eerste patient nu ook in de lijst?
+
+
+STAP 6. Meer patienten toevoegen
+
+Think
+- Hoe laat ik zien dat de lijst echt voor meerdere patienten werkt?
+- Moet ik al invoer maken, of eerst hardcoded patienten toevoegen?
+- Wat is nu de simpelste manier?
+
+Make
+- Ik heb extra patienten toegevoegd met meerdere patients.add(...) regels.
+
+Voorbeeld:
+patients.add(new Patient(2, "Veldmuis", "Maria", LocalDate.of(1958, 10, 10)));
+patients.add(new Patient(3, "Broekhuis", "Ritha", LocalDate.of(1991, 5, 11)));
+
+Check
+- Staan er meerdere patients.add(...) regels?
+- Heeft de lijst nu meer dan 1 patient?
+- Blijft currentPatient gewoon bestaan?
+
+
+STAP 7. For-loop maken om patienten te tonen
+
+Think
+- Hoe kan ik alle patienten uit de lijst laten zien?
+- Welke loop is nu het makkelijkst?
+- Wil ik eerst testen voordat ik er een echte menu-optie van maak?
+
+Make
+- Ik heb in menu() een for-loop toegevoegd die door alle patienten loopt.
+- Per patient wordt fullName() geprint.
+
+Voorbeeld:
+for (Patient patient : patients) {
+    System.out.println(patient.fullName());
+}
+
+Check
+- Zie ik alle patienten in de console?
+- Komt elke patient op een eigen regel?
+- Loopt de for-loop echt door de hele lijst?
+
+
+KORTE STUDENTEN-KAPSTOK
+
+Think
+- Wat wil ik bouwen?
+- In welk bestand hoort dat?
+- Welke variabele of methode heb ik nodig?
+
+Make
+- Code toevoegen of aanpassen
+
+Check
+- Werkt het?
+- Zie ik output?
+- Staat het op de juiste plek?
+- Begrijp ik zelf waarom het werkt?
+
+SAMENVATTING PATIENTENLIJST
+
+Wat hebben we tot nu toe gedaan?
+
+We hebben de app voorbereid op meerdere patienten.
+Eerst werkte de app eigenlijk maar met 1 patient:
+
+currentPatient
+
+Dat betekent:
+- currentPatient is de patient waarmee de app nu werkt
+
+Dat is prima voor een heel simpele app, maar niet genoeg als je later:
+- meerdere patienten wilt opslaan
+- een patient wilt kiezen uit een lijst
+- patienten wilt toevoegen
+- patienten wilt verwijderen
+
+Daarom hebben we een lijst toegevoegd:
+
+patients
+
+Dat betekent:
+- patients = alle patienten samen
+- currentPatient = de actieve patient van dit moment
+
+Dus we hebben nu 2 belangrijke begrippen:
+
+1. currentPatient
+   De patient die nu geselecteerd is
+
+2. patients
+   De hele verzameling patienten
+
+
+Waarom hebben we List en ArrayList nodig?
+
+We gebruiken:
+
+import java.util.List;
+import java.util.ArrayList;
+
+Waarom 2 dingen?
+
+- List is het type van de variabele
+- ArrayList is het echte object dat je aanmaakt
+
+Voorbeeld:
+
+List<Patient> patients;
+
+Dit betekent:
+"Ik wil een variabele hebben die een lijst van patienten kan vasthouden."
+
+Maar daarmee bestaat er nog geen echte lijst.
+
+Pas met dit:
+
+patients = new ArrayList<>();
+
+maak je de lijst echt aan.
+
+
+Wat hebben we concreet in de code gedaan?
+
+STAP 1
+We hebben imports toegevoegd:
+
+import java.util.ArrayList;
+import java.util.List;
+
+
+STAP 2
+We hebben een lijstvariabele toegevoegd als classveld:
+
+List<Patient> patients;
+Patient currentPatient;
+User currentUser;
+
+Waarom als classveld?
+
+Omdat deze variabelen in de hele class nodig zijn:
+- in de constructor
+- in het menu
+- later in andere methodes
+
+
+STAP 3
+We hebben de lijst aangemaakt in de constructor:
+
+patients = new ArrayList<>();
+
+Waarom?
+
+Omdat dit:
+
+List<Patient> patients;
+
+alleen een declaratie is.
+
+En dit:
+
+patients = new ArrayList<>();
+
+de echte lege lijst maakt.
+
+
+STAP 4
+We hebben de eerste patient gemaakt en actief gezet:
+
+currentPatient = new Patient(1, "Reus", "Sara", LocalDate.of(2000, 1, 29));
+
+Dat betekent:
+- er wordt 1 Patient-object gemaakt
+- die patient wordt de actieve patient
+
+
+STAP 5
+We hebben die actieve patient toegevoegd aan de lijst:
+
+patients.add(currentPatient);
+
+Waarom?
+
+Omdat currentPatient en patients niet hetzelfde zijn.
+
+- currentPatient = 1 patient
+- patients = lijst van alle patienten
+
+Als je de patient niet toevoegt aan patients, dan blijft de lijst leeg.
+
+
+STAP 6
+We hebben extra patienten toegevoegd:
+
+patients.add(new Patient(2, "Veldmuis", "Maria", LocalDate.of(1958, 10, 10)));
+patients.add(new Patient(3, "Broekhuis", "Ritha", LocalDate.of(1991, 5, 11)));
+patients.add(new Patient(4, "Zengin", "Seher", LocalDate.of(1999, 9, 11)));
+
+Enzovoort.
+
+Dat betekent:
+- de lijst bevat nu meerdere patienten
+- currentPatient blijft de actieve patient
+- patients bevat alle patienten
+
+
+Voorbeeldcode van wat nu belangrijk is
+
+Classvelden:
+
+List<Patient> patients;
+Patient currentPatient;
+User currentUser;
+
+
+Constructor:
+
+public Administration(User user) {
+    currentUser = user;
+    patients = new ArrayList<>();
+
+    currentPatient = new Patient(1, "Reus", "Sara", LocalDate.of(2000, 1, 29));
+    patients.add(currentPatient);
+
+    patients.add(new Patient(2, "Veldmuis", "Maria", LocalDate.of(1958, 10, 10)));
+    patients.add(new Patient(3, "Broekhuis", "Ritha", LocalDate.of(1991, 5, 11)));
+    patients.add(new Patient(4, "Zengin", "Seher", LocalDate.of(1999, 9, 11)));
+}
+
+
+Simpele flow om te onthouden
+
+1. imports toevoegen
+2. lijst declareren
+3. lijst aanmaken
+4. 1 patient maken
+5. actieve patient zetten
+6. patient toevoegen aan de lijst
+7. extra patienten toevoegen
+
+
+Kapstok
+
+Onthoud dit verschil:
+
+- declareren = zeggen dat iets bestaat
+- aanmaken = het object echt bouwen
+- toevoegen = het object in de lijst stoppen
+
+Dus:
+
+List<Patient> patients;        // declareren
+patients = new ArrayList<>();  // aanmaken
+patients.add(currentPatient);  // toevoegen
+
+
+Mentale kapstok in 1 zin
+
+Eerst zeg ik dat er een lijst is,
+dan maak ik de lijst,
+dan stop ik er patienten in.
+
+
+Waarom dit belangrijk is
+
+Nu kan de app later:
+- alle patienten tonen
+- een patient selecteren
+- een patient toevoegen
+- met meerdere patienten werken in plaats van maar 1
+
+Dit is dus de basis voor de volgende stap:
+een for-loop maken om alle patienten uit de lijst te tonen.
+
+
+FOR-LOOP EN UITLEG
+
+Wat was de volgende stap?
+
+Nadat de lijst met patienten was gemaakt en gevuld, was de volgende logische
+stap:
+de inhoud van die lijst tonen.
+
+Waarom?
+
+Omdat je pas echt kunt controleren of de lijst goed werkt als je ook ziet
+wat erin zit.
+Alleen patienten toevoegen is nog niet genoeg. Je moet de lijst ook kunnen
+uitlezen.
+
+Daarom hebben we een for-loop gebruikt.
+
+
+Wat doet een for-loop hier?
+
+Een for-loop loopt door alle objecten in een lijst, een voor een.
+
+In dit geval:
+- de lijst heet patients
+- elk object in die lijst is een Patient
+
+Dus met een for-loop kun je zeggen:
+- pak de eerste patient
+- toon de gegevens
+- pak de volgende patient
+- toon de gegevens
+- ga door tot de lijst klaar is
+
+
+De gebruikte code
+
+// tijdelijke test: toon alle patienten uit de lijst
+for (Patient patient : patients) {   // loop door alle patienten in de lijst
+    System.out.println(patient.fullName());   // print per patient de volledige naam
+}
+
+
+Uitleg per regel
+
+for (Patient patient : patients)
+
+Betekenis:
+- Patient = elk element in de lijst is een Patient-object
+- patient = tijdelijke variabele voor 1 patient tegelijk
+- patients = de lijst waar je doorheen loopt
+
+Dus letterlijk:
+"voor elke patient in de lijst patients"
+
+
+System.out.println(patient.fullName());
+
+Betekenis:
+- print 1 regel in de console
+- roep van die patient de methode fullName() aan
+- toon dus per patient de volledige naam
+
+
+Waarom is deze for-loop belangrijk?
+
+Deze stap is belangrijk omdat je nu niet alleen data opslaat, maar ook data
+uitleest.
+
+Tot nu toe had je:
+- een lijst gemaakt
+- patienten toegevoegd
+
+Met de for-loop doe je nu ook:
+- de lijst uitlezen
+- alle patienten tonen
+
+Dat is een belangrijke basis voor latere functies, zoals:
+- patientenlijst tonen in een menu
+- een patient selecteren
+- zoeken in de lijst
+
+
+Waarom deze vorm van for-loop?
+
+We gebruikten deze vorm:
+
+for (Patient patient : patients)
+
+Dit heet een enhanced for-loop of for-each loop.
+
+Deze vorm is handig omdat hij eenvoudiger is dan een for-loop met teller.
+Je hoeft nog niet te werken met:
+- i
+- patients.get(i)
+- patients.size()
+
+Voor dit doel is deze vorm dus het duidelijkst en het meest leerzaam.
+
+
+Waar werd de for-loop toegevoegd?
+
+De for-loop werd tijdelijk in de methode menu() gezet.
+Niet meteen als vaste menu-optie, maar eerst als test.
+
+Waarom daar?
+
+Omdat de lijst dan meteen zichtbaar wordt zodra de applicatie start.
+Zo kun je eenvoudig controleren of:
+- de lijst bestaat
+- de lijst meerdere patienten bevat
+- de loop echt langs alle patienten gaat
+
+
+Wat was de output?
+
+De output liet alle patienten als lijst in de console zien.
+Bijvoorbeeld:
+
+Pierre Van Puffelen [2000-02-29]
+Maria Veldmuis [1958-10-10]
+Ritha Broekhuis [1991-05-11]
+Seher Zengin [1999-09-11]
+
+De precieze namen hangen af van welke patienten je in de lijst hebt gezet.
+
+
+Wat laat deze output zien?
+
+De output bewijst dat:
+- de lijst succesvol is gevuld
+- de for-loop door alle patienten loopt
+- de methode fullName() correct werkt
+
+Met andere woorden:
+de patienten worden nu als lijst getoond.
+
+
+Doelgerichte samenvatting voor portfolio
+
+In deze stap heb ik mijn Java-app uitgebreid zodat meerdere patienten uit
+een lijst getoond kunnen worden.
+Eerst had de applicatie alleen een actieve patient. Daarna heb ik een
+List<Patient> toegevoegd en gevuld met meerdere patientobjecten.
+Vervolgens heb ik een for-loop gebruikt om door de volledige patientenlijst
+te lopen en iedere patient in de console te tonen.
+
+Hiermee heb ik laten zien dat ik:
+- een lijst met objecten kan opbouwen
+- objecten aan een lijst kan toevoegen
+- met een for-loop door een lijst kan itereren
+- gegevens van objecten zichtbaar kan maken in de output
+
+Deze stap was belangrijk, omdat de applicatie hiermee voorbereid is op
+vervolgfuncties zoals:
+- een patientenoverzicht
+- een patient selecteren
+- later patienten toevoegen of wijzigen
+
+
+Korte kapstok
+
+Eerst vul ik de lijst.
+Daarna loop ik door de lijst.
+Daarna toon ik elk object apart.

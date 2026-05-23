@@ -1,0 +1,625 @@
+Refactor uitgelegd: voor en na
+
+Dit bestand legt uit wat er is veranderd in de refactor van User naar inheritance en polymorfisme.
+De uitleg is bewust simpel gehouden, in studententaal.
+
+
+==================================================
+1. Wat was het probleem eerst?
+==================================================
+
+Voor de refactor was User eigenlijk alleen een data-class.
+User wist alleen:
+- userID
+- userName
+- role
+
+Maar User deed nog niks met gedrag.
+Alle logica over rechten zat in UserRole.
+
+Daardoor werkte de app zo:
+- Administration vroeg de rol op via currentUser.getRole()
+- daarna vroeg Administration aan die rol wat wel en niet mocht
+
+Dus:
+User -> geeft role terug
+UserRole -> beslist wat mag
+
+Dat werkt, maar het is minder objectgericht.
+Want de gebruiker zelf beslist dan niet wat hij mag.
+
+
+==================================================
+2. Voor: oude logica
+==================================================
+
+Voorbeeld 1: User had alleen data
+
+```java
+public class User {
+    private final String userName;
+    private final int userID;
+    private final UserRole role;
+
+    public User(int id, String name, UserRole role) {
+        this.userID = id;
+        this.userName = name;
+        this.role = role;
+    }
+
+    public UserRole getRole() {
+        return role;
+    }
+}
+```
+
+Wat hier opvalt:
+- User bewaart de rol
+- User heeft zelf geen permissie-methodes
+- User weet dus niet zelf wat hij mag
+
+
+Voorbeeld 2: Administration vroeg rechten op via UserRole
+
+```java
+UserRole role = currentUser.getRole();
+
+if (!role.canAdjustMedicationDosage()) {
+    System.out.println("Je rol mag de medicatiedosis niet aanpassen.");
+    return;
+}
+```
+
+Wat hier gebeurt:
+- eerst haal je de rol uit de user
+- daarna vraag je aan de rol of iets mag
+
+Dus de logica zit buiten User.
+
+
+Voorbeeld 3: MenuPrinter werkte ook direct met UserRole
+
+```java
+public void printPatientMenu(Patient currentPatient, UserRole role) {
+    System.out.println("Rol: " + role);
+
+    if (role.canOpenMedicationMenu()) {
+        System.out.println("4: Toon medicatie");
+    }
+}
+```
+
+Hier zie je hetzelfde patroon:
+- niet de user beslist
+- maar de role beslist
+
+
+==================================================
+3. Waarom dit niet ideaal was
+==================================================
+
+Het grootste punt was:
+de User en het gedrag van die User hoorden nog niet echt bij elkaar.
+
+Als je bijvoorbeeld een huisarts-user hebt, dan is het logisch dat dat object zelf kan zeggen:
+- ik mag consulten zien
+- ik mag medicatie aanpassen
+- ik mag gevoelige consulten schrijven
+
+Maar in de oude versie moest steeds eerst de rol worden opgehaald.
+
+Dus de code was meer:
+- "vraag de rol wat mag"
+
+In plaats van:
+- "vraag de gebruiker wat mag"
+
+
+==================================================
+4. Na: nieuwe logica
+==================================================
+
+Na de refactor is User een abstracte basisklasse geworden.
+Dat betekent:
+- je maakt niet meer zomaar een gewone User
+- je maakt een specifieke soort user
+
+Namelijk:
+- HuisartsUser
+- FysioUser
+- TandartsUser
+- ApothekerUser
+
+
+==================================================
+5. Na: nieuwe User-basis
+==================================================
+
+```java
+public abstract class User {
+    private final String userName;
+    private final int userID;
+
+    public User(int id, String name) {
+        this.userID = id;
+        this.userName = name;
+    }
+
+    public abstract UserRole getRole();
+    public abstract boolean canOpenMedicationMenu();
+    public abstract boolean canAdjustMedicationDosage();
+    public abstract boolean canViewMedication(Medication medication);
+    public abstract boolean canOpenConsultMenu();
+    public abstract boolean canViewConsult(Consult consult);
+    public abstract boolean canWriteConsult();
+    public abstract boolean canWriteSensitiveConsult();
+    public abstract boolean canViewAllergies();
+}
+```
+
+Wat is hier nieuw?
+- User is nu abstract
+- User heeft nu gedrag als contract
+- elke subclass moet nu zelf invullen wat wel en niet mag
+
+
+==================================================
+6. Na: concrete subclasses
+==================================================
+
+Voorbeeld: HuisartsUser
+
+```java
+public class HuisartsUser extends User {
+
+    public HuisartsUser(int id, String name) {
+        super(id, name);
+    }
+
+    @Override
+    public UserRole getRole() {
+        return UserRole.HUISARTS;
+    }
+
+    @Override
+    public boolean canAdjustMedicationDosage() {
+        return getRole().canAdjustMedicationDosage();
+    }
+}
+```
+
+Wat gebeurt hier?
+- HuisartsUser is een echte soort User
+- deze class zegt: mijn rol is HUISARTS
+- deze class levert ook permissiegedrag
+
+Belangrijk:
+de rechtenlogica zit voorlopig nog steeds in UserRole.
+Dat is expres gedaan om de refactor klein en veilig te houden.
+
+Dus:
+- structuur is verbeterd
+- gedrag wordt nu via User aangeroepen
+- maar de inhoud van de regels is nog niet groots omgebouwd
+
+
+==================================================
+7. Voor en na direct naast elkaar
+==================================================
+
+Situatie: mag deze gebruiker medicatie aanpassen?
+
+VOOR
+
+```java
+UserRole role = currentUser.getRole();
+
+if (!role.canAdjustMedicationDosage()) {
+    System.out.println("Je rol mag de medicatiedosis niet aanpassen.");
+}
+```
+
+NA
+
+```java
+if (!currentUser.canAdjustMedicationDosage()) {
+    System.out.println("Je rol mag de medicatiedosis niet aanpassen.");
+}
+```
+
+Vergelijking:
+- voor: eerst rol ophalen, daarna aan rol vragen
+- na: direct aan de user vragen
+
+Dat leest natuurlijker.
+
+
+Situatie: mag deze gebruiker medicatie zien?
+
+VOOR
+
+```java
+if (currentUser.getRole().canViewMedication(medication)) {
+    visibleMedications.add(medication);
+}
+```
+
+NA
+
+```java
+if (currentUser.canViewMedication(medication)) {
+    visibleMedications.add(medication);
+}
+```
+
+Vergelijking:
+- voor: Administration kende de rechten via role
+- na: Administration werkt direct met user-gedrag
+
+
+Situatie: mag deze gebruiker consulten zien?
+
+VOOR
+
+```java
+if (currentUser.getRole().canViewConsult(consult)) {
+    visibleConsults.add(consult);
+}
+```
+
+NA
+
+```java
+if (currentUser.canViewConsult(consult)) {
+    visibleConsults.add(consult);
+}
+```
+
+Ook hier zie je hetzelfde patroon.
+
+
+Situatie: menu tonen
+
+VOOR
+
+```java
+public void printPatientMenu(Patient currentPatient, UserRole role) {
+    System.out.println("Rol: " + role);
+
+    if (role.canOpenMedicationMenu()) {
+        System.out.println("4: Toon medicatie");
+    }
+}
+```
+
+NA
+
+```java
+public void printPatientMenu(Patient currentPatient, User user) {
+    System.out.println("Rol: " + user.getRole());
+
+    if (user.canOpenMedicationMenu()) {
+        System.out.println("4: Toon medicatie");
+    }
+}
+```
+
+Vergelijking:
+- voor: MenuPrinter kende alleen de rol
+- na: MenuPrinter werkt met het hele user-object
+
+
+==================================================
+8. Voor en na in Zorgapp.createUser()
+==================================================
+
+VOOR
+
+```java
+private static User createUser(UserRole role) {
+    switch (role) {
+        case HUISARTS:
+            return new User(1, "Dr. Veldman1", role);
+        case APOTHEKER:
+            return new User(2, "Apotheker Jan", role);
+        case FYSIO:
+            return new User(3, "Fysio Sanne", role);
+        case TANDARTS:
+            return new User(4, "Tandarts Eva", role);
+        default:
+            throw new IllegalArgumentException("Onbekende rol.");
+    }
+}
+```
+
+NA
+
+```java
+private static User createUser(UserRole role) {
+    switch (role) {
+        case HUISARTS:
+            return new HuisartsUser(1, "Dr. Veldman1");
+        case APOTHEKER:
+            return new ApothekerUser(2, "Apotheker Jan");
+        case FYSIO:
+            return new FysioUser(3, "Fysio Sanne");
+        case TANDARTS:
+            return new TandartsUser(4, "Tandarts Eva");
+        default:
+            throw new IllegalArgumentException("Onbekende rol.");
+    }
+}
+```
+
+Dit is een belangrijk verschil.
+
+Voor:
+- elke gebruiker was gewoon een algemene User
+
+Na:
+- elke gebruiker is echt een specifiek type object
+
+Dus:
+- huisarts = HuisartsUser
+- fysio = FysioUser
+- tandarts = TandartsUser
+- apotheker = ApothekerUser
+
+
+==================================================
+9. Waarom dit inheritance is
+==================================================
+
+Dit is inheritance omdat:
+- `User` de parent / basisklasse is
+- de vier andere classes daarvan erven
+
+Dus:
+
+```java
+HuisartsUser extends User
+FysioUser extends User
+TandartsUser extends User
+ApothekerUser extends User
+```
+
+Elke subclass krijgt automatisch:
+- userID
+- userName
+- gedeelde basisstructuur
+
+En elke subclass vult zelf zijn eigen gedrag in.
+
+
+==================================================
+10. Waarom dit polymorfisme is
+==================================================
+
+Polymorfisme betekent hier:
+de code werkt met het type `User`, maar runtime bepaalt welke echte subclass erachter zit.
+
+Voorbeeld:
+
+```java
+User currentUser = createUser(selectedRole);
+```
+
+Dat is compile-tijd gewoon een `User`.
+Maar runtime kan dat zijn:
+- HuisartsUser
+- FysioUser
+- TandartsUser
+- ApothekerUser
+
+En dan:
+
+```java
+currentUser.canViewConsult(consult)
+```
+
+roept automatisch de juiste implementatie aan van de echte subclass.
+
+Dus dezelfde code-regel werkt anders afhankelijk van welk object erin zit.
+Dat is precies polymorfisme.
+
+
+==================================================
+11. Wat bewust nog NIET is veranderd
+==================================================
+
+Deze refactor is expres klein gehouden.
+Dus een paar dingen zijn bewust nog niet omgebouwd:
+
+1. UserRole bestaat nog
+De enum is nog niet verwijderd.
+
+2. De echte rechtenregels staan nog in UserRole
+De subclasses delegeren daar nu nog naartoe.
+
+3. Consult gebruikt nog UserRole
+Bijvoorbeeld voor authorRole.
+
+4. PatientManager voorbeelddata gebruikt ook nog UserRole
+Dat is zo gelaten om de refactor klein te houden.
+
+5. Patient, Medication, Consult en PatientManager zijn niet groot aangepast
+Dat was ook niet het doel van deze opdracht.
+
+
+==================================================
+12. Waarom deze oplossing veilig is
+==================================================
+
+Deze oplossing is veilig omdat:
+- de structuur wel verbetert
+- maar de bestaande rechtenlogica niet ineens helemaal herschreven is
+
+Dus:
+- minder kans op nieuwe bugs
+- kleine stap richting meer objectgericht ontwerp
+- gedrag blijft bijna hetzelfde
+
+Eigenlijk is dit een tussenstap:
+- eerst de vorm verbeteren
+- later kun je eventueel de inhoud van UserRole verder verplaatsen naar de subclasses
+
+
+==================================================
+13. Korte samenvatting van de refactor
+==================================================
+
+Voor de refactor was User vooral een doosje met gegevens, en UserRole deed bijna al het werk.
+Administration en MenuPrinter moesten steeds via `getRole()` aan die enum vragen wat mocht.
+
+Na de refactor is User een abstracte basisklasse geworden en zijn er vier echte user-types gemaakt:
+- HuisartsUser
+- FysioUser
+- TandartsUser
+- ApothekerUser
+
+Daardoor kan de app nu vaker direct aan de gebruiker vragen wat hij mag, bijvoorbeeld:
+- `currentUser.canViewMedication(...)`
+- `currentUser.canWriteConsult()`
+- `currentUser.canViewAllergies()`
+
+Dat maakt de code objectgerichter, duidelijker en meer polymorf.
+
+Belangrijk is wel:
+dit is nog een kleine veilige refactor, geen complete herbouw.
+UserRole is nog niet weg.
+De rechtenlogica zit voorlopig nog daar.
+
+Dus kort gezegd:
+- de structuur is verbeterd
+- inheritance is toegevoegd
+- polymorfisme is zichtbaar in de app
+- bestaand gedrag is zoveel mogelijk behouden
+
+
+==================================================
+14. Think Make Check - versie 1
+Spreektaal, alsof je het uitlegt aan een docent
+==================================================
+
+THINK
+
+Bij deze refactor heb ik eerst gekeken naar hoe de rollen en rechten in de app geregeld waren.
+Ik zag dat `User` eigenlijk nog geen echte gedragsclass was, maar meer een class die alleen gegevens bewaarde.
+De echte beslissingen over wat iemand wel en niet mocht, zaten in `UserRole`.
+
+Daardoor moest de code steeds zo werken:
+- eerst `currentUser.getRole()`
+- daarna op die rol een `canX()` aanroepen
+
+Ik vond dat een goed moment om een kleine objectgerichte stap te zetten.
+Niet door de hele applicatie om te bouwen, maar alleen rond de users en rollen.
+
+Mijn gedachte was:
+als je een huisarts-user hebt, dan is het logischer dat dat object zelf kan zeggen wat het mag.
+Dus niet steeds:
+- vraag de rol wat mag
+
+Maar:
+- vraag de gebruiker wat mag
+
+Ik heb er bewust voor gekozen om `UserRole` nog niet weg te halen.
+Dat zou op dit moment een grotere refactor zijn geworden en dat was niet nodig voor deze stap.
+Ik wilde de verandering klein, veilig en controleerbaar houden.
+
+
+MAKE
+
+Daarna heb ik van `User` een abstracte basisklasse gemaakt.
+De gedeelde data, dus `userID` en `userName`, zijn gebleven.
+Maar ik heb wel abstracte methodes toegevoegd voor het permissiegedrag, zoals:
+- `canViewMedication(...)`
+- `canWriteConsult()`
+- `canViewAllergies()`
+
+Vervolgens heb ik vier subclasses gemaakt:
+- `HuisartsUser`
+- `FysioUser`
+- `TandartsUser`
+- `ApothekerUser`
+
+Elke subclass stelt zijn eigen rol beschikbaar via `getRole()`
+en implementeert ook het permissiegedrag.
+
+Om het veilig te houden heb ik die subclasses voorlopig nog laten steunen op de bestaande logica in `UserRole`.
+Dus inhoudelijk zijn de regels niet ineens allemaal herschreven.
+De grote verandering zit vooral in de structuur van de code.
+
+Daarna heb ik `Zorgapp` aangepast, zodat `createUser()` niet meer een algemene `User` maakt,
+maar meteen de juiste subclass teruggeeft.
+
+Ook heb ik `Administration` aangepast.
+Daar vroeg de code eerst steeds permissies op via `currentUser.getRole().canX()`.
+Dat is nu zoveel mogelijk vervangen door:
+- `currentUser.canX()`
+
+Hetzelfde heb ik gedaan in `MenuPrinter`.
+Die werkte eerst met `UserRole`, maar werkt nu met `User`.
+Daardoor sluit ook de menuweergave beter aan op polymorfisme.
+
+
+CHECK
+
+Na elke kleine stap heb ik gecontroleerd of de code nog compileerde.
+Dat was belangrijk, omdat ik de refactor expres klein wilde houden.
+
+Eerst maakte ik `User` abstract.
+Toen kreeg ik de verwachte compileerfouten, omdat `new User(...)` niet meer mocht.
+Dat was logisch.
+
+Daarna heb ik de subclasses toegevoegd en vervolgens `createUser()` aangepast.
+Toen compileerde het project weer.
+
+Na het aanpassen van `Administration` en `MenuPrinter` heb ik opnieuw gecompileerd.
+Daarna heb ik ook een paar scenario’s gecontroleerd in de CLI:
+- de app start op
+- rol kiezen werkt
+- huisarts kan medicatie zien en aanpassen
+- fysio ziet alleen passende medicatie
+- tandarts ziet geen consultoptie
+- apotheker ziet allergieën
+- consult schrijven werkt nog volgens rechten
+
+Dus mijn conclusie is:
+de refactor is geslaagd als kleine en veilige tussenstap.
+De code is objectgerichter geworden, inheritance is toegevoegd, en polymorfisme is nu echt zichtbaar in de user-logica.
+Tegelijk heb ik bewust nog niet alles omgebouwd, zodat het risico klein bleef.
+
+
+==================================================
+15. Think Make Check - versie 2
+Verkorte versie voor PowerPoint of portfolio
+==================================================
+
+THINK
+
+Ik zag dat `User` alleen data opsloeg en dat bijna alle rechtenlogica in `UserRole` zat.
+Daardoor moest de applicatie steeds via `currentUser.getRole().canX()` werken.
+Ik wilde dit objectgerichter maken, maar wel met een kleine en veilige refactor.
+
+
+MAKE
+
+Ik heb `User` abstract gemaakt en vier subclasses toegevoegd:
+- `HuisartsUser`
+- `FysioUser`
+- `TandartsUser`
+- `ApothekerUser`
+
+Daarna heb ik `Zorgapp`, `Administration` en `MenuPrinter` aangepast,
+zodat de app meer werkt via `currentUser.canX()`.
+`UserRole` heb ik voorlopig laten bestaan om de verandering klein te houden.
+
+
+CHECK
+
+Na elke stap heb ik gecontroleerd of de code nog compileerde.
+Daarna heb ik getest of belangrijke scenario’s nog logisch werkten in de CLI.
+De app werkt nog zoals verwacht, maar de structuur is nu beter:
+- inheritance is toegevoegd
+- polymorfisme is zichtbaar
+- bestaand gedrag is grotendeels behouden

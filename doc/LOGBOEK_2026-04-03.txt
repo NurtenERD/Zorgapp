@@ -1,0 +1,266 @@
+﻿Logboek 3 april 2026
+
+Vandaag heb ik vooral gewerkt aan de structuur van mijn Zorgapp.
+Dit kwam mede door een expert review die ik had gekregen.
+
+Uit die review kwam duidelijk naar voren dat mijn class
+`Administration` te veel taken tegelijk had.
+Dat advies was belangrijk.
+
+Eerst keek ik vooral naar of de code werkte.
+Nu ben ik meer gaan kijken naar of de code ook logisch is opgebouwd.
+
+Wat deed Administration eerst?
+
+Voor deze verandering had `Administration` veel verantwoordelijkheden.
+
+Deze class deed niet alleen:
+
+- het menu tonen
+- invoer lezen
+- keuzes van de gebruiker verwerken
+
+Maar ook dingen die eigenlijk bij patientbeheer hoorden:
+
+- de patientenlijst bewaren
+- bijhouden welke patient geselecteerd was
+- voorbeeldpatienten aanmaken
+- een patient zoeken op id
+
+Eigenlijk deed `Administration` dus zowel bediening
+als inhoudelijk beheer.
+
+Waarom was dat niet logisch?
+
+Menu-logica en patientlogica zijn twee verschillende dingen.
+
+Een menu-class hoort vooral te regelen:
+
+- wat de gebruiker ziet
+- welke keuze er gemaakt wordt
+- welke actie daarna uitgevoerd moet worden
+
+Een menu-class hoort niet zelf eigenaar te zijn
+van alle patientgegevens.
+
+Als dat wel zo is, krijg je een class die:
+
+- te groot wordt
+- te veel weet
+- moeilijker te begrijpen is
+- lastiger uit te breiden is
+
+Hoe is het nu verdeeld?
+
+Daarom is het patientgedeelte gescheiden naar `PatientManager`.
+Die keuze was niet zomaar technisch, maar vooral logisch.
+
+`PatientManager` beheert nu:
+
+- de patientenlijst
+- de huidige patient
+- het selecteren van een patient op id
+
+Daarmee ligt alle logica die echt over patienten gaat
+nu op 1 centrale plek.
+
+`Administration` gebruikt `PatientManager` nu alleen nog
+om informatie op te vragen en acties te laten uitvoeren.
+
+De verdeling is nu dus duidelijker:
+
+- `Administration` regelt het menu, de invoer en de gebruikerskeuzes
+- `PatientManager` beheert de patientenlijst en de huidige patient
+- `Patient` bewaart de gegevens van 1 patient
+
+Ik vind deze verdeling logisch,
+omdat elke class nu beter past bij zijn eigen taak.
+
+Als ik iets met patienten wil veranderen,
+moet ik vooral in `PatientManager` kijken.
+
+Als ik iets aan het menu wil veranderen,
+moet ik in `Administration` zijn.
+
+Daardoor wordt de code:
+
+- beter leesbaar
+- duidelijker verdeeld
+- makkelijker uit te breiden
+
+Vervolgstap met medicatie
+
+Vanuit diezelfde gedachte hebben we vandaag ook
+`Medication` en `MedicationManager` gemaakt.
+
+Dat was een mooie vervolgstap,
+omdat daar precies dezelfde redenering achter zit.
+
+Net zoals een patient en patientbeheer
+niet hetzelfde zijn,
+zijn ook 1 medicijn en het beheer van medicijnen
+niet hetzelfde.
+
+`Medication` bewaart alleen de gegevens van 1 medicijn, zoals:
+
+- soort medicatie
+- naam
+- dosering
+
+`MedicationManager` beheert vervolgens de lijst met medicijnen en de
+functies daaromheen, zoals:
+
+- toevoegen
+- zoeken
+- aanpassen
+- verwijderen
+
+Ook dit is logisch verdeeld.
+
+`Medication` is een object met gegevens van 1 medicijn.
+`MedicationManager` doet de bewerkingen
+op een verzameling medicatie.
+
+Daardoor komt die logica niet in `Administration` terecht
+en ook niet verkeerd in `Medication` zelf.
+
+Daarna is `Patient` uitgebreid met
+een eigen `MedicationManager`.
+
+Dat betekent dat elke patient nu
+zijn eigen medicatiebeheer heeft.
+
+Dat is veel logischer dan 1 losse medicatielijst
+voor de hele applicatie.
+
+Medicatie hoort namelijk bij een patient.
+Door dat zo op te bouwen,
+wordt het model realistischer
+en ook beter voorbereid op de volgende stappen.
+
+Voorbereiding op later
+
+Dit is ook handig met het oog op later.
+We willen later rollen toevoegen,
+zoals huisarts en tandarts.
+
+Die rollen gaan bijvoorbeeld:
+
+- medicatie voorschrijven
+- consulten schrijven
+
+Juist daarom is het slim dat de structuur nu al goed staat.
+
+Rollen gaan later bepalen wie iets mag doen.
+Managers blijven bepalen hoe gegevens
+technisch beheerd worden.
+
+Dat houdt de verantwoordelijkheden netjes gescheiden.
+
+Waarom dit past bij OOP
+
+In het algemeen past deze manier van werken goed bij OOP,
+oftewel objectgeorienteerd programmeren.
+
+Bij OOP probeer je het programma op te bouwen
+uit objecten en classes die elk
+hun eigen verantwoordelijkheid hebben.
+
+In mijn project zie ik dat nu duidelijker terug:
+
+- `Patient` is 1 patient
+- `PatientManager` beheert patienten
+- `Medication` is 1 medicijn
+- `MedicationManager` beheert medicatie
+- `Administration` regelt de besturing van het programma
+
+Dit past ook goed bij encapsulation.
+
+Daarmee wordt bedoeld dat data en gedrag
+bij elkaar in de juiste class zitten,
+en dat andere classes niet zomaar
+overal direct aan hoeven te komen.
+
+`Administration` hoeft bijvoorbeeld niet zelf te weten:
+
+- hoe een patient wordt gezocht
+- hoe medicatie intern wordt beheerd
+
+Dat gebeurt binnen de manager-classes.
+`Administration` vraagt alleen om de juiste actie.
+
+Ik vind dat een goed voorbeeld van encapsulation,
+omdat de details van het beheer worden afgeschermd
+in de classes die daarvoor bedoeld zijn.
+
+Bij patienten zie je dat zo:
+
+- `PatientManager` beheert de patientenlijst
+- `PatientManager` kiest de huidige patient
+- `Administration` vraagt dat alleen op via methodes
+
+Bij medicatie zie je dat ook:
+
+- `Medication` bewaart de gegevens van 1 medicijn
+- `MedicationManager` beheert de medicatielijst
+- andere classes hoeven niet zelf in die lijst te rommelen
+
+Dat past bij OOP,
+omdat OOP niet alleen gaat over objecten maken,
+maar ook over verantwoordelijkheden goed verdelen.
+
+Encapsulation helpt daarbij,
+omdat een class dan niet alleen data bewaart,
+maar die data ook op een gecontroleerde manier beschermt
+en beheert via methodes.
+
+Daardoor blijft de code:
+
+- veiliger
+- duidelijker
+- makkelijker te onderhouden
+- beter uit te breiden
+
+Voor mij betekent dit in gewone taal:
+niet alles overal direct aanpassen,
+maar werken via de juiste class en de juiste methode.
+
+Wat ik hiervan leer
+
+Ik merk dat dit veel voordelen heeft.
+
+De code wordt:
+
+- overzichtelijker
+- duidelijker verdeeld
+- makkelijker uit te breiden
+
+Ook is de kans kleiner dat ik later
+alles weer in 1 grote class stop.
+
+Dat was voor mij vandaag misschien wel
+de belangrijkste les:
+niet alleen kijken of code werkt,
+maar ook of de verantwoordelijkheden
+op de juiste plek zitten.
+
+Kort samengevat was vandaag vooral
+een dag van structuur verbeteren.
+
+Door de expert review ben ik beter gaan nadenken
+over waarom bepaalde logica
+in een aparte class hoort.
+
+Eerst heb ik dat toegepast door
+`Administration` en `PatientManager`
+beter te scheiden.
+
+Daarna heb ik dezelfde manier van denken gebruikt
+voor `Medication` en `MedicationManager`.
+
+Dat voelt als een sterke basis
+om later verder te bouwen aan:
+
+- menu's
+- rollen
+- consulten

@@ -1,0 +1,757 @@
+﻿UITLEG ZORGAPP CLASS
+
+Bestand:
+src/Zorgapp/app/ZorgApp.java
+
+Korte uitleg
+De ZorgApp-class is het startpunt van het programma. Deze class doet zelf
+niet veel ingewikkelds. Hij start de app op, maakt een gebruiker aan en
+opent daarna het menu.
+
+Waarom is deze class klein?
+- Omdat ZorgApp alleen hoeft te starten.
+-  De echte logica zit in andere classes, zoals Administration, Patient en
+  User.
+- Dat houdt de code overzichtelijk.
+
+DE CODE
+
+package Zorgapp.app;
+
+import Zorgapp.menu.Administration;
+import Zorgapp.model.User;
+
+class ZorgApp {
+    public static void main(String[] args) {
+        User user = new User(1, "Gebruiker", 1.76, 85.0);
+        //System.out.printf("BMI: %.2f%n", user.calculateBmi());
+
+        Administration administration = new Administration(user);
+        administration.menu();
+    }
+}
+
+REGEL VOOR REGEL UITLEG
+
+1. package Zorgapp.app;
+Dit zegt in welke groep of mapstructuur deze class hoort. Een package helpt
+om code netjes te ordenen.
+
+2. import Zorgapp.menu.Administration;
+Hiermee mag deze class de Administration-class gebruiken. Die staat in een
+ander package.
+
+3. import Zorgapp.model.User;
+Hiermee mag deze class ook de User-class gebruiken.
+
+4. class ZorgApp {
+Hier begint de class ZorgApp. Dit is de class die de applicatie start.
+
+5. public static void main(String[] args) {
+Dit is het startpunt van het programma. Java begint altijd hier met
+uitvoeren.
+
+6. User user = new User(1, "Gebruiker", 1.76, 85.0);
+Hier wordt een nieuw User-object gemaakt.
+
+Betekenis van de waarden:
+- 1 = id van de gebruiker
+- "Gebruiker" = naam
+- 1.76 = lengte in meters
+- 85.0 = gewicht in kilo
+
+Waarom is dit nodig?
+Omdat de app een gebruiker nodig heeft om gegevens mee te doen, bijvoorbeeld
+BMI berekenen.
+
+7. //System.out.printf("BMI: %.2f%n", user.calculateBmi());
+Deze regel is uitgecommentarieerd. Dat betekent dat hij nu niet wordt
+uitgevoerd.
+
+Als je de // weghaalt:
+- wordt de BMI van de gebruiker op het scherm getoond
+- gebruik je user.calculateBmi() om de BMI te berekenen
+
+Waarom handig?
+Om te testen of de BMI-berekening goed werkt.
+
+8. Administration administration = new Administration(user);
+Hier wordt een nieuw Administration-object gemaakt. Dat is het deel van de
+app dat het menu regelt.
+
+Waarom wordt user meegegeven?
+Zodat Administration weet wie de huidige gebruiker is en die gegevens kan
+gebruiken.
+
+9. administration.menu();
+Deze regel start het menu van de app.
+
+Wat gebeurt er daarna?
+Vanaf dit punt gaat het programma verder in de Administration-class. Daar
+worden keuzes getoond en acties uitgevoerd.
+
+10. }
+Hier eindigt de main-methode.
+
+11. }
+Hier eindigt de class ZorgApp.
+
+KORTE SAMENVATTING
+ZorgApp doet eigenlijk 3 dingen:
+- een gebruiker maken
+- het menu maken
+- het menu starten
+
+Kort onthouden:
+- ZorgApp = beginpunt
+- User = gebruiker van de app
+- Administration = regelt menu en acties
+
+
+UITLEG ADMINISTRATION CLASS
+
+Bestand:
+src/Zorgapp/menu/Administration.java
+
+Korte uitleg
+De Administration-class regelt het menu van de app. Hier worden de patienten
+bijgehouden, de huidige patient gekozen en de keuzes van de gebruiker
+verwerkt.
+
+DE CODE
+
+package Zorgapp.menu;
+
+import java.time.LocalDate;
+import java.util.Scanner;
+import Zorgapp.model.Patient;
+import Zorgapp.model.User;
+import java.util.ArrayList;
+import java.util.List;
+
+public class Administration {
+    static final int STOP = 0;
+    static final int VIEW = 1;
+    static final int BMI = 2;
+
+    List<Patient> patients;
+    Patient currentPatient;
+    User currentUser;
+
+    public Administration(User user) {
+        currentUser = user;
+        patients = new ArrayList<>();
+
+        currentPatient = new Patient(1, "Reus", "Sara", LocalDate.of(2000, 1, 29));
+        patients.add(currentPatient);
+
+        patients.add(new Patient(2, "Veldmuis", "Maria", LocalDate.of(1958, 10, 10)));
+        patients.add(new Patient(3, "Broekhuis", "Ritha", LocalDate.of(1991,5,11)));
+        patients.add(new Patient(4, "Zengin", "Seher", LocalDate.of(1999,9,11)));
+        patients.add(new Patient(5, "Boedha", "Anneminke", LocalDate.of(1976,4,11)));
+        patients.add(new Patient(6, "Ana", "Umay", LocalDate.of(1980,3,11)));
+        patients.add(new Patient(7, "Reina", "Gizem", LocalDate.of(1978,2,11)));
+
+        System.out.format("Current user: [%d] %s%n", user.getUserID(), user.getUserName());
+    }
+
+    public void menu() {
+        var scanner = new Scanner(System.in);
+        for (Patient patient : patients) {
+            System.out.println(patient.fullName());
+        }
+
+        boolean nextCycle = true;
+        while (nextCycle) {
+            System.out.format("%s%n", "=".repeat(80));
+            System.out.format("Current patient: %s%n", currentPatient.fullName());
+
+            System.out.format("%d:  STOP%n", STOP);
+            System.out.format("%d:  View patient data%n", VIEW);
+            System.out.format("%d:  View user BMI%n", BMI);
+
+            System.out.print("enter #choice: ");
+            int choice = scanner.nextInt();
+            switch (choice) {
+                case STOP:
+                    nextCycle = false;
+                    break;
+
+                case VIEW:
+                    currentPatient.viewData();
+                    break;
+
+                case BMI:
+                    System.out.printf("BMI of %s: %.2f%n", currentUser.getUserName(), currentUser.calculateBmi());
+                    break;
+
+                default:
+                    System.out.println("Please enter a *valid* digit");
+                    break;
+            }
+        }
+    }
+}
+
+REGEL VOOR REGEL UITLEG
+
+1. package Zorgapp.menu;
+Deze regel zegt dat de class in het package Zorgapp.menu zit.
+
+2. import java.time.LocalDate;
+Hiermee kun je datums gebruiken, bijvoorbeeld geboortedatums van patienten.
+
+3. import java.util.Scanner;
+Hiermee kun je invoer van de gebruiker lezen via het toetsenbord.
+
+4. import Zorgapp.model.Patient;
+Hiermee mag deze class de Patient-class gebruiken.
+
+5. import Zorgapp.model.User;
+Hiermee mag deze class de User-class gebruiken.
+
+6. import java.util.ArrayList;
+Hiermee kun je een lijst maken waarin je patienten bewaart.
+
+7. import java.util.List;
+Dit is het algemene type voor een lijst.
+
+8. public class Administration {
+Hier begint de Administration-class. Deze class regelt het menu en de acties
+van de app.
+
+9. static final int STOP = 0;
+Dit is een vaste waarde voor menu-optie 0. STOP betekent afsluiten.
+
+10. static final int VIEW = 1;
+Dit is een vaste waarde voor menu-optie 1. VIEW betekent patientgegevens
+bekijken.
+
+11. static final int BMI = 2;
+Dit is een vaste waarde voor menu-optie 2. BMI betekent de BMI van de
+gebruiker tonen.
+
+12. List<Patient> patients;
+Dit is een lijst waarin alle patienten worden bewaard.
+
+13. Patient currentPatient;
+Dit is de patient die op dit moment geselecteerd is.
+
+14. User currentUser;
+Dit is de huidige gebruiker van de app.
+
+15. public Administration(User user) {
+Dit is de constructor van Administration. Die wordt uitgevoerd wanneer je
+een nieuw Administration-object maakt.
+
+16. currentUser = user;
+De meegegeven gebruiker wordt opgeslagen in currentUser.
+
+17. patients = new ArrayList<>();
+Hier wordt een lege lijst gemaakt voor patienten.
+
+18. currentPatient = new Patient(1, "Reus", "Sara", LocalDate.of(2000, 1, 29));
+Hier wordt de eerste patient gemaakt en meteen opgeslagen als huidige
+patient.
+
+19. patients.add(currentPatient);
+Deze huidige patient wordt toegevoegd aan de lijst.
+
+20. tot en met 25. patients.add(new Patient(...));
+Hier worden meer patienten toegevoegd aan de lijst.
+
+Waarom gebeurt dit in de constructor?
+Omdat de app bij het opstarten meteen voorbeelddata nodig heeft om mee te
+werken.
+
+26. System.out.format("Current user: [%d] %s%n", user.getUserID(), user.getUserName());
+Hier wordt op het scherm getoond wie de huidige gebruiker is.
+
+27. }
+Hier eindigt de constructor.
+
+28. public void menu() {
+Hier begint de methode die het menu laat zien en de keuzes verwerkt.
+
+29. var scanner = new Scanner(System.in);
+Hier wordt een Scanner gemaakt om invoer van het toetsenbord te lezen.
+
+30. for (Patient patient : patients) {
+Deze lus gaat door alle patienten in de lijst heen.
+
+31. System.out.println(patient.fullName());
+Van elke patient wordt de volledige naam getoond.
+
+32. }
+Hier eindigt de for-lus.
+
+33. boolean nextCycle = true;
+Deze variabele bepaalt of het menu moet blijven doorgaan.
+
+34. while (nextCycle) {
+Zolang nextCycle true is, blijft het menu herhalen.
+
+35. System.out.format("%s%n", "=".repeat(80));
+Hier wordt een scheidingslijn afgedrukt om het menu overzichtelijker te
+maken.
+
+36. System.out.format("Current patient: %s%n", currentPatient.fullName());
+Hier wordt getoond welke patient op dit moment actief is.
+
+37. System.out.format("%d:  STOP%n", STOP);
+Toont menu-optie 0: stoppen.
+
+38. System.out.format("%d:  View patient data%n", VIEW);
+Toont menu-optie 1: patientgegevens bekijken.
+
+39. System.out.format("%d:  View user BMI%n", BMI);
+Toont menu-optie 2: BMI van de gebruiker bekijken.
+
+40. System.out.print("enter #choice: ");
+Hier wordt de gebruiker gevraagd om een keuze in te voeren.
+
+41. int choice = scanner.nextInt();
+De ingevoerde keuze wordt ingelezen als getal en opgeslagen in choice.
+
+42. switch (choice) {
+De switch kijkt welke keuze de gebruiker heeft gemaakt.
+
+43. case STOP:
+Als de gebruiker 0 kiest, wordt deze code uitgevoerd.
+
+44. nextCycle = false;
+Hierdoor stopt de while-lus en eindigt het menu.
+
+45. break;
+Hier stopt deze case.
+
+46. case VIEW:
+Als de gebruiker 1 kiest, wordt deze code uitgevoerd.
+
+47. currentPatient.viewData();
+De gegevens van de huidige patient worden getoond.
+
+48. break;
+Hier stopt deze case.
+
+49. case BMI:
+Als de gebruiker 2 kiest, wordt deze code uitgevoerd.
+
+50. System.out.printf("BMI of %s: %.2f%n", currentUser.getUserName(), currentUser.calculateBmi());
+Hier wordt de BMI van de huidige gebruiker berekend en getoond.
+
+51. break;
+Hier stopt deze case.
+
+52. default:
+Deze code wordt uitgevoerd als de gebruiker iets anders invoert dan 0, 1 of
+2.
+
+53. System.out.println("Please enter a *valid* digit");
+Er verschijnt een foutmelding.
+
+54. break;
+Hier stopt de default.
+
+55. }
+Hier eindigt de switch.
+
+56. }
+Hier eindigt de while-lus.
+
+57. }
+Hier eindigt de menu-methode.
+
+58. }
+Hier eindigt de Administration-class.
+
+KORTE SAMENVATTING
+Administration doet vooral deze dingen:
+- de patientenlijst maken
+- de huidige gebruiker onthouden
+- het menu tonen
+- keuzes van de gebruiker uitvoeren
+
+
+UITLEG PATIENT CLASS
+
+Bestand:
+src/Zorgapp/model/Patient.java
+
+Korte uitleg
+De Patient-class bewaart de gegevens van een patient. Ook bevat deze class
+methodes om de gegevens te tonen en een volledige naam terug te geven.
+
+DE CODE
+
+package Zorgapp.model;
+
+import java.time.LocalDate;
+
+public class Patient {
+    static final int RETURN = 0;
+    static final int SURNAME = 1;
+    static final int FIRSTNAME = 2;
+    static final int DATEOFBIRTH = 3;
+
+    int id;
+    String surname;
+    String firstName;
+    LocalDate dateOfBirth;
+
+    public Patient(int id, String surname, String firstName, LocalDate dateOfBirth) {
+        this.id = id;
+        this.surname = surname;
+        this.firstName = firstName;
+        this.dateOfBirth = dateOfBirth;
+    }
+
+    String getSurname() {
+        return surname;
+    }
+
+    String getFirstName() {
+        return firstName;
+    }
+
+    public void viewData() {
+        System.out.format("===== Patient id=%d ==============================%n", id);
+        System.out.format("%-17s %s%n", "Surname:", surname);
+        System.out.format("%-17s %s%n", "firstName:", firstName);
+        System.out.format("%-17s %s%n", "Date of birth:", dateOfBirth);
+    }
+
+    public String fullName() {
+        return String.format("%s %s [%s]", firstName, surname, dateOfBirth);
+    }
+}
+
+REGEL VOOR REGEL UITLEG
+
+1. package Zorgapp.model;
+Deze class hoort bij het package Zorgapp.model.
+
+2. import java.time.LocalDate;
+Hiermee kan de class een datum gebruiken voor de geboortedatum.
+
+3. public class Patient {
+Hier begint de Patient-class.
+
+4. static final int RETURN = 0;
+5. static final int SURNAME = 1;
+6. static final int FIRSTNAME = 2;
+7. static final int DATEOFBIRTH = 3;
+Dit zijn vaste waarden. In deze versie van de code worden ze nog niet
+gebruikt. Ze lijken bedoeld voor menu-opties of keuzes.
+
+8. int id;
+Dit is het id van de patient.
+
+9. String surname;
+Dit is de achternaam van de patient.
+
+10. String firstName;
+Dit is de voornaam van de patient.
+
+11. LocalDate dateOfBirth;
+Dit is de geboortedatum van de patient.
+
+12. public Patient(int id, String surname, String firstName, LocalDate dateOfBirth) {
+Dit is de constructor. Daarmee maak je een nieuw Patient-object.
+
+13. this.id = id;
+Slaat het meegegeven id op in het object.
+
+14. this.surname = surname;
+Slaat de achternaam op.
+
+15. this.firstName = firstName;
+Slaat de voornaam op.
+
+16. this.dateOfBirth = dateOfBirth;
+Slaat de geboortedatum op.
+
+17. }
+Hier eindigt de constructor.
+
+18. String getSurname() {
+Dit is een methode om de achternaam op te vragen.
+
+19. return surname;
+Geeft de achternaam terug.
+
+20. }
+Hier eindigt de methode.
+
+21. String getFirstName() {
+Dit is een methode om de voornaam op te vragen.
+
+22. return firstName;
+Geeft de voornaam terug.
+
+23. }
+Hier eindigt de methode.
+
+24. public void viewData() {
+Deze methode toont de gegevens van de patient op het scherm.
+
+25. System.out.format("===== Patient id=%d ==============================%n", id);
+Toont een regel met het id van de patient.
+
+26. System.out.format("%-17s %s%n", "Surname:", surname);
+Toont de achternaam.
+
+27. System.out.format("%-17s %s%n", "firstName:", firstName);
+Toont de voornaam.
+
+28. System.out.format("%-17s %s%n", "Date of birth:", dateOfBirth);
+Toont de geboortedatum.
+
+29. }
+Hier eindigt de methode viewData().
+
+30. public String fullName() {
+Deze methode maakt een tekst met de volledige naam en geboortedatum.
+
+31. return String.format("%s %s [%s]", firstName, surname, dateOfBirth);
+Hier wordt een nette tekst teruggegeven, bijvoorbeeld: Sara Reus
+[2000-01-29]
+
+32. }
+Hier eindigt de methode fullName().
+
+33. }
+Hier eindigt de Patient-class.
+
+KORTE SAMENVATTING
+Patient doet vooral deze dingen:
+- gegevens van een patient bewaren
+- de gegevens tonen
+- een volledige naam als tekst teruggeven
+
+
+UITLEG USER CLASS
+
+Bestand:
+src/Zorgapp/model/User.java
+
+Korte uitleg
+De User-class bewaart de gegevens van de gebruiker van de app. Ook kan deze
+class de BMI van de gebruiker berekenen.
+
+DE CODE
+
+package Zorgapp.model;
+
+public class User {
+    String userName;
+    int userID;
+    double height;
+    double weight;
+
+    public User(int id, String name, double height, double weight) {
+        this.userID = id;
+        this.userName = name;
+        this.height = height;
+        this.weight = weight;
+    }
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public int getUserID() {
+        return userID;
+    }
+
+    double getHeight() {
+        return height;
+    }
+
+    double getWeight() {
+        return weight;
+    }
+
+    public double calculateBmi() {
+        return weight / (height * height);
+    }
+}
+
+REGEL VOOR REGEL UITLEG
+
+1. package Zorgapp.model;
+Deze class hoort bij het package Zorgapp.model.
+
+2. public class User {
+Hier begint de User-class.
+
+3. String userName;
+Hier wordt de naam van de gebruiker opgeslagen.
+
+4. int userID;
+Hier wordt het id van de gebruiker opgeslagen.
+
+5. double height;
+Hier wordt de lengte opgeslagen.
+
+6. double weight;
+Hier wordt het gewicht opgeslagen.
+
+7. public User(int id, String name, double height, double weight) {
+Dit is de constructor. Hiermee maak je een nieuw User-object.
+
+8. this.userID = id;
+Het meegegeven id wordt opgeslagen.
+
+9. this.userName = name;
+De meegegeven naam wordt opgeslagen.
+
+10. this.height = height;
+De meegegeven lengte wordt opgeslagen.
+
+11. this.weight = weight;
+Het meegegeven gewicht wordt opgeslagen.
+
+12. }
+Hier eindigt de constructor.
+
+13. public String getUserName() {
+Deze methode geeft de naam van de gebruiker terug.
+
+14. return userName;
+De opgeslagen naam wordt teruggegeven.
+
+15. }
+Hier eindigt de methode.
+
+16. public int getUserID() {
+Deze methode geeft het id van de gebruiker terug.
+
+17. return userID;
+Het opgeslagen id wordt teruggegeven.
+
+18. }
+Hier eindigt de methode.
+
+19. double getHeight() {
+Deze methode geeft de lengte terug.
+
+20. return height;
+De opgeslagen lengte wordt teruggegeven.
+
+21. }
+Hier eindigt de methode.
+
+22. double getWeight() {
+Deze methode geeft het gewicht terug.
+
+23. return weight;
+Het opgeslagen gewicht wordt teruggegeven.
+
+24. }
+Hier eindigt de methode.
+
+25. public double calculateBmi() {
+Deze methode berekent de BMI.
+
+26. return weight / (height * height);
+Hier gebeurt de berekening:
+gewicht gedeeld door lengte keer lengte.
+
+27. }
+Hier eindigt de methode.
+
+28. }
+Hier eindigt de User-class.
+
+KORTE SAMENVATTING
+User doet vooral deze dingen:
+- gegevens van de gebruiker bewaren
+- naam en id teruggeven
+- BMI berekenen
+
+
+HOE SCHRIJF IK COMMENTS OM TE LEREN
+
+Belangrijk idee
+Een goede comment zegt niet alleen wat de code doet, maar vooral waarom die
+regel er staat.
+
+Minder goede comments:
+- maakt een object
+- roept menu aan
+- dit is een import
+
+Waarom minder goed?
+Omdat die comments vaak alleen de code in andere woorden herhalen.
+
+Betere leercomments:
+- Hier begint het programma
+- Geeft de gebruiker mee aan het menu
+- Handig om de BMI-berekening te testen
+
+VASTE MANIER OM TE OEFENEN
+Schrijf bij een regel steeds 2 dingen op:
+- Wat gebeurt hier?
+- Waarom is dit nodig?
+
+Als je dat niet simpel kunt uitleggen, snap je die regel nog niet goed
+genoeg.
+
+VOORBEELD MET ZORGAPP
+
+package Zorgapp.app; // Deze class hoort bij het app-deel van het project
+
+import Zorgapp.menu.Administration; // Nodig om het menu van de applicatie te gebruiken
+import Zorgapp.model.User; // Nodig om een gebruiker aan te maken
+
+class ZorgApp { // Klasse die de applicatie opstart
+    public static void main(String[] args) { // Hier begint het programma
+        User user = new User(1, "Gebruiker", 1.76, 85.0);
+        // Maakt de huidige gebruiker aan met basisgegevens
+
+        // Testregel om de BMI te tonen, nu uitgezet
+        // System.out.printf("BMI: %.2f%n", user.calculateBmi());
+
+        Administration administration = new Administration(user);
+        // Maakt het menu-object aan en geeft de gebruiker mee
+
+        administration.menu();
+        // Start het menu van de app
+    } // Einde van main
+} // Einde van de class
+
+COMMENT PER REGEL APART
+
+- package Zorgapp.app;
+  // Deze class hoort bij het app-deel van het project
+
+- import Zorgapp.menu.Administration;
+  // Nodig om het menu van de applicatie te gebruiken
+
+- import Zorgapp.model.User;
+  // Nodig om een gebruiker aan te maken
+
+- class ZorgApp {
+  // Klasse die de applicatie opstart
+
+- public static void main(String[] args) {
+  // Hier begint het programma
+
+- User user = new User(1, "Gebruiker", 1.76, 85.0);
+  // Maakt de huidige gebruiker aan met basisgegevens
+
+- //System.out.printf("BMI: %.2f%n", user.calculateBmi());
+  // Testregel om de BMI te tonen, nu uitgezet
+
+- Administration administration = new Administration(user);
+  // Maakt het menu-object aan en geeft de gebruiker mee
+
+- administration.menu();
+  // Start het menu van de app
+
+- }
+  // Einde van main
+
+- }
+  // Einde van de class

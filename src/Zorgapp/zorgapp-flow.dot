@@ -1,0 +1,41 @@
+digraph ZorgAppFlow {
+    rankdir=TB;
+
+    start [label="Start"];
+    main [label="ZorgApp.main()"];
+    user [label="Maak User"];
+    admin [label="Maak Administration"];
+    constructor [label="Administration constructor"];
+    list [label="Maak patientenlijst"];
+    add [label="Voeg patienten toe"];
+    menu [label="Start menu()"];
+    show [label="Toon patientenlijst"];
+    loop [label="Menu herhaalt"];
+    choice [label="Lees keuze"];
+    stop [label="Stop"];
+    view [label="Toon patientdata"];
+    bmi [label="Toon BMI"];
+    select [label="Selecteer patient"];
+    end [label="Einde"];
+
+    start -> main;
+    main -> user;
+    user -> admin;
+    admin -> constructor;
+    constructor -> list;
+    list -> add;
+    add -> menu;
+    menu -> show;
+    show -> loop;
+    loop -> choice;
+
+    choice -> stop [label="0"];
+    choice -> view [label="1"];
+    choice -> bmi [label="2"];
+    choice -> select [label="3"];
+
+    view -> loop;
+    bmi -> loop;
+    select -> loop;
+    stop -> end;
+}

@@ -1,0 +1,148 @@
+﻿LEERPLAN ZELFSTANDIG CODEREN - ZORGAPP
+
+Doel
+Zelfstandig leren coderen in kleine stappen, met de bestaande Zorgapp als
+oefenproject.
+
+Uitgangspunt
+Probeer niet meteen de hele app te begrijpen of zelf te bouwen. Werk in
+kleine, herhaalbare oefeningen. Begrijpen, aanpassen, testen, herhalen.
+
+PROJECTBESTANDEN OM MEE TE OEFENEN
+- src/Zorgapp/app/ZorgApp.java
+- src/Zorgapp/menu/Administration.java
+- src/Zorgapp/model/Patient.java
+- src/Zorgapp/model/User.java
+
+WERKWIJZE
+1. Lees eerst per class wat die doet.
+2. Leg in je eigen woorden uit wat je ziet.
+3. Bouw kleine stukjes opnieuw zonder te kopieren.
+4. Pas steeds maar 1 ding tegelijk aan.
+5. Test direct na elke wijziging.
+
+VASTE LEERREGEL
+Gebruik deze 3 vragen elke keer dat je oefent:
+- Wat snap ik al?
+- Waar loop ik vast?
+- Welke Java-regel heb ik vandaag geleerd?
+
+WEEK 1 - BEGRIJPEN EN NASCHRIJVEN
+Doel: de basis van classes en methodes leren herkennen.
+
+Oefeningen:
+- Schrijf de class Patient opnieuw zonder copy-paste.
+- Schrijf de class User opnieuw zonder copy-paste.
+- Leg uit wat een class is.
+- Leg uit wat een constructor is.
+- Leg uit wat een field is.
+- Leg uit wat een method is.
+- Leg uit wat List<Patient> betekent.
+
+Kleine opdrachten:
+- Verander fullName() zodat alleen voornaam en achternaam worden getoond.
+- Zet het daarna terug naar de oude versie.
+- Verander tijdelijk de naam van de gebruiker in ZorgApp.java.
+- Verander tijdelijk gewicht of lengte en controleer de BMI.
+
+WEEK 2 - KLEINE VEILIGE TOEVOEGINGEN
+Doel: vertrouwd raken met menu-opties en simpele logica.
+
+Oefeningen:
+- Voeg een menu-optie toe: Toon aantal patienten.
+- Voeg een menu-optie toe: Toon alle achternamen.
+- Voeg een menu-optie toe: Toon alle patient-id's.
+- Voeg in viewData() een extra regel toe, bijvoorbeeld geboortejaar.
+
+Focus:
+- switch
+- for-loop
+- System.out.println
+- methodes aanroepen
+
+WEEK 3 - WERKEN MET INVOER
+Doel: leren omgaan met Scanner en gebruikerskeuzes.
+
+Oefeningen:
+- Laat de gebruiker een patient kiezen op id.
+- Maak een optie: Zoek patient op achternaam.
+- Toon een foutmelding als een patient niet bestaat.
+- Zorg dat verkeerde invoer niet meteen het programma kapot maakt.
+
+Focus:
+- Scanner
+- if en else
+- vergelijken van waarden
+- eenvoudige foutafhandeling
+
+WEEK 4 - EERSTE ZELFSTANDIGE FUNCTIES
+Doel: zelf nieuwe functionaliteit bouwen.
+
+Oefeningen:
+- Maak een menu-optie: Voeg patient toe.
+- Maak een menu-optie: Verwijder patient op id.
+- Maak een menu-optie: Bewerk voornaam van patient.
+- Splits grotere code op in kleinere methodes, zoals:
+  showMenu()
+  printPatients()
+  handleChoice()
+
+Focus:
+- eigen methodes schrijven
+- lijst aanpassen met add en remove
+- code overzichtelijk houden
+
+GOEDE EXTRA OEFENINGEN VOOR DEZE APP
+- BMI tonen van een patient in plaats van alleen van de gebruiker.
+- Patienten sorteren op achternaam.
+- Patientenlijst netjes nummeren.
+- Geboortedatum mooier tonen.
+- Controleren of een id al bestaat.
+- Een simpele editPatientName() maken.
+
+WAT JE ALS BEGINNER EERST MOET BEHEERSEN
+- if
+- switch
+- while
+- for
+- List en ArrayList
+- objecten maken met new
+- methodes aanroepen
+- Scanner
+- LocalDate basis
+
+STUDIERITME
+Houd het klein en vol te houden:
+- 4 dagen per week
+- 30 tot 45 minuten per keer
+- 1 kleine opdracht per sessie
+
+PER OEFENSESSIE
+1. Lees 10 minuten code.
+2. Pas 1 klein ding aan.
+3. Test of het werkt.
+4. Schrijf op wat je geleerd hebt.
+
+BELANGRIJKE LEERAFSPRAAK
+Niet copy-pasten als leerstrategie.
+Wel eerst zelf proberen.
+Pas daarna vergelijken met de bestaande code.
+
+ALS JE VASTLOOPT
+- Kijk eerst naar 1 class tegelijk.
+- Zoek uit welke variabelen er zijn.
+- Zoek uit welke methodes worden aangeroepen.
+- Zet tijdelijk extra printregels in je code om te zien wat er gebeurt.
+- Vraag jezelf af: waar begint het programma en welke class komt daarna?
+
+SUCCESCRITERIA
+Je bent op de goede weg als je dit zelfstandig kunt:
+- uitleggen wat elke class doet
+- een kleine menu-optie toevoegen
+- een patient zoeken op id
+- een foutmelding tonen bij verkeerde keuze
+- een kleine nieuwe methode schrijven zonder hulp
+
+EINDDOEL
+Niet alles uit het hoofd kennen, maar zelfstandig kleine stukken code kunnen
+lezen, aanpassen en uitbreiden.

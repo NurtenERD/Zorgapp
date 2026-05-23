@@ -1,0 +1,83 @@
+Foutenoverzicht roles
+
+Dit overzicht laat de fouten zien die net zijn gemaakt bij het toevoegen van roles.
+Per fout staat de foute code naast de correcte versie.
+
+========================================================================================================================
+| Bestand        | Regel(s) | Foute code                                | Waarom fout               | Correcte code             |
+========================================================================================================================
+| ZorgApp.java   | 5        | import.Zorgapp.model.UserRole;           | Punt na import is fout.   | import Zorgapp.model.UserRole; |
+| ZorgApp.java   | 11-14    | User user = new User(...);               | Zelfde variabele 4 keer   | User user = new User(1, "Gebruiker", UserRole.HUISARTS); |
+|                |          | User user = new User(...);               | gedeclareerd in 1 block.  |                             |
+|                |          | User user = new User(...);               |                           |                             |
+|                |          | User user = new User(...);               |                           |                             |
+| User.java      | 24       | }                                        | Class werd te vroeg       | getRole() moet binnen de class staan; afsluitende } pas op het eind. |
+|                |          | public UserRole getRole() { ... }        | afgesloten.               |                             |
+| UserRole.java  | 3-7      | public class UserRole {                  | Deze syntax hoort bij     | public enum UserRole {     |
+|                |          |     HUISARTS,                            | een enum, niet bij class. |     HUISARTS,              |
+|                |          |     FYSIO,                               |                           |     FYSIO,                 |
+|                |          |     TANDARTS,                            |                           |     TANDARTS,              |
+|                |          |     APOTHEKER                            |                           |     APOTHEKER              |
+|                |          | }                                        |                           | }                           |
+========================================================================================================================
+
+
+1. ZorgApp.java
+
+Fout:
+import.Zorgapp.model.UserRole;
+
+Goed:
+import Zorgapp.model.UserRole;
+
+
+Fout:
+User user = new User(1, "Gebruiker", UserRole.HUISARTS);
+User user = new User(2, "Gebruiker", UserRole.FYSIO);
+User user = new User(3, "Gebruiker", UserRole.TANDARTS);
+User user = new User(4, "Gebruiker", UserRole.APOTHEKER);
+
+Goed:
+User user = new User(1, "Gebruiker", UserRole.HUISARTS);
+
+
+2. User.java
+
+Fout:
+public int getUserID() {
+    return userID;
+}
+}
+
+public UserRole getRole() {
+    return role;
+}
+
+Goed:
+public int getUserID() {
+    return userID;
+}
+
+public UserRole getRole() {
+    return role;
+}
+}
+
+
+3. UserRole.java
+
+Fout:
+public class UserRole {
+    HUISARTS,
+    FYSIO,
+    TANDARTS,
+    APOTHEKER
+}
+
+Goed:
+public enum UserRole {
+    HUISARTS,
+    FYSIO,
+    TANDARTS,
+    APOTHEKER
+}

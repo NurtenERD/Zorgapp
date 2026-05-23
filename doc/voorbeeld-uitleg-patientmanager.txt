@@ -1,0 +1,494 @@
+﻿Voorbeelduitleg: van oude code naar nieuwe code met PatientManager
+
+Dit bestand legt dezelfde verandering uit, maar nu met directe voorbeelden.
+Het doel is dat je kunt zien:
+
+- wat eerst in Administration stond
+- wat daarna naar PatientManager is gegaan
+- waarom dat beter is
+
+
+1. De oude situatie
+
+Eerst deed Administration bijna alles zelf.
+
+Administration had deze velden:
+
+```java
+List<Patient> patients;
+Patient currentPatient;
+User currentUser;
+```
+
+Wat betekent dit?
+
+- `patients` bewaarde alle patienten
+- `currentPatient` bewaarde de gekozen patient
+- `currentUser` bewaarde de ingelogde gebruiker
+
+Het probleem zat vooral in de eerste 2 regels.
+Waarom?
+
+Omdat een menu-class eigenlijk niet zelf alle patienten moet beheren.
+
+
+2. Oude code: patienten aanmaken in Administration
+
+In Administration stond eerst code zoals:
+
+```java
+patients = new ArrayList<>();
+
+currentPatient = new Patient(1, "Reus", "Sara", LocalDate.of(2000, 1, 29), 1.68, 64.0);
+patients.add(currentPatient);
+
+patients.add(new Patient(2, "Veldmuis", "Maria", LocalDate.of(1958, 10, 10), 1.62, 72.0));
+patients.add(new Patient(3, "Broekhuis", "Ritha", LocalDate.of(1991, 5, 11), 1.70, 69.0));
+```
+
+Wat gebeurt hier?
+
+- de lijst wordt gemaakt
+- de eerste patient wordt ook meteen de huidige patient
+- andere patienten worden aan de lijst toegevoegd
+
+Waarom is dit niet de beste plek?
+
+Omdat dit patientbeheer is.
+Administration hoort vooral menu en invoer te regelen.
+
+
+3. Nieuwe plek: patienten aanmaken in PatientManager
+
+Deze logica is verplaatst naar PatientManager:
+
+```java
+private final List<Patient> patients;
+private Patient currentPatient;
+
+public PatientManager() {
+    patients = new ArrayList<>();
+
+    currentPatient = new Patient(1, "Reus", "Sara", LocalDate.of(2000, 1, 29), 1.68, 64.0);
+    patients.add(currentPatient);
+
+    patients.add(new Patient(2, "Veldmuis", "Maria", LocalDate.of(1958, 10, 10), 1.62, 72.0));
+    patients.add(new Patient(3, "Broekhuis", "Ritha", LocalDate.of(1991, 5, 11), 1.70, 69.0));
+}
+```
+
+Wat is hier anders?
+
+- de data zit nu in de juiste class
+- `PatientManager` is nu verantwoordelijk voor patienten
+- `Administration` hoeft niet meer te weten hoe die lijst wordt opgebouwd
+
+Wat moet je onthouden?
+
+Als code inhoudelijk over patienten gaat, hoort die eerder in `PatientManager` dan in `Administration`.
+
+
+4. Oude code: lijst direct gebruiken in Administration
+
+Eerst stond in Administration:
+
+```java
+for (Patient patient : patients) {
+    System.out.printf("[%d] %s%n", patient.getId(), patient.fullName());
+}
+```
+
+Wat is hier het probleem?
+
+Administration gebruikt hier zijn eigen interne lijst.
+Dat betekent dat Administration niet alleen het menu toont, maar ook de
+patientdata zelf beheert.
+
+
+5. Nieuwe code: lijst opvragen via PatientManager
+
+Nu staat er:
+
+```java
+for (Patient patient : patientManager.getPatients()) {
+    System.out.printf("[%d] %s%n", patient.getId(), patient.fullName());
+}
+```
+
+Wat is verbeterd?
+
+- Administration vraagt de lijst op
+- PatientManager beheert de lijst
+
+Dat is een belangrijk verschil.
+
+Oude gedachte:
+"Ik heb zelf een lijst en gebruik die."
+
+Nieuwe gedachte:
+"Ik vraag de lijst op bij de class die ervoor verantwoordelijk is."
+
+
+6. Oude code: huidige patient direct gebruiken
+
+Eerst stond er:
+
+```java
+System.out.format("Current patient: %s%n", currentPatient.fullName());
+```
+
+en ook:
+
+```java
+currentPatient.viewData();
+```
+
+en:
+
+```java
+currentPatient.calculateBmi();
+```
+
+Het probleem is steeds hetzelfde:
+Administration bewaart en gebruikt zelf de huidige patient.
+
+
+7. Nieuwe code: huidige patient via PatientManager
+
+Nu staat er:
+
+```java
+System.out.format("Current patient: %s%n", patientManager.getCurrentPatient().fullName());
+```
+
+en:
+
+```java
+patientManager.getCurrentPatient().viewData();
+```
+
+en:
+
+```java
+patientManager.getCurrentPatient().calculateBmi();
+```
+
+Wat leer je hiervan?
+
+Administration weet nog steeds welke patient actief is, maar alleen indirect.
+De echte opslag gebeurt in PatientManager.
+
+Dat maakt de structuur netter.
+
+
+8. Oude code: patient zoeken in Administration
+
+Dit stond eerst in Administration:
+
+```java
+boolean found = false;
+
+for (Patient patient : patients) {
+    if (patient.getId() == selectedId) {
+        currentPatient = patient;
+        found = true;
+        System.out.println("Gekozen patient: " + currentPatient.fullName());
+        break;
+    }
+}
+
+if (!found) {
+    System.out.println("Patient niet gevonden.");
+}
+```
+
+Wat doet deze code?
+
+- door alle patienten lopen
+- checken of het id klopt
+- currentPatient aanpassen
+- onthouden of iets is gevonden
+
+Waarom is dit een goede kandidaat om te verplaatsen?
+
+Omdat dit echte patientlogica is.
+Dit is geen menu-logica.
+
+
+9. Nieuwe code: selecteren via een methode
+
+Nu staat in Administration:
+
+```java
+if (patientManager.selectPatientById(selectedId)) {
+    System.out.println("Gekozen patient: "
+            + patientManager.getCurrentPatient().fullName());
+} else {
+    System.out.println("Patient niet gevonden.");
+}
+```
+
+En in PatientManager staat:
+
+```java
+public boolean selectPatientById(int id) {
+    for (Patient patient : patients) {
+        if (patient.getId() == id) {
+            currentPatient = patient;
+            return true;
+        }
+    }
+    return false;
+}
+```
+
+Waarom is dit beter?
+
+Omdat de zoeklogica nu in 1 aparte methode zit.
+Je kunt die later opnieuw gebruiken, zonder dezelfde lus opnieuw te
+schrijven.
+
+Wat moet je onthouden?
+
+Als een stukje logica meerdere stappen heeft en inhoudelijk bij 1 onderwerp
+hoort, maak er dan een methode voor in de juiste class.
+
+
+10. Oude Administration dacht zo
+
+De oude Administration dacht eigenlijk:
+
+- ik heb de patientenlijst
+- ik weet wie currentPatient is
+- ik zoek zelf in de lijst
+- ik verander zelf de gekozen patient
+
+Dat is te veel.
+
+
+11. Nieuwe Administration denkt zo
+
+De nieuwe Administration denkt:
+
+- ik toon het menu
+- ik lees invoer
+- ik vraag patientgegevens op bij PatientManager
+- ik laat PatientManager de selectie regelen
+
+Dat is veel beter verdeeld.
+
+
+12. De belangrijkste nieuwe regels
+
+De kern van de verandering zit in deze regels:
+
+In Administration:
+
+```java
+PatientManager patientManager;
+```
+
+In de constructor:
+
+```java
+patientManager = new PatientManager();
+```
+
+Waarom zijn deze regels zo belangrijk?
+
+Omdat Administration vanaf dat moment samenwerkt met PatientManager.
+Zonder deze stap blijft PatientManager een losse, ongebruikte class.
+
+
+13. Wat betekent samenwerken tussen classes?
+
+Samenwerken tussen classes betekent:
+
+- de ene class heeft een object van een andere class
+- en gebruikt methodes van die andere class
+
+In dit project:
+
+- Administration heeft een `PatientManager`
+- Administration roept methodes van `PatientManager` aan
+
+Bijvoorbeeld:
+
+```java
+patientManager.getPatients();
+patientManager.getCurrentPatient();
+patientManager.selectPatientById(selectedId);
+```
+
+Dat is een heel belangrijk programmeeridee.
+
+
+14. Waarom zijn getters hier handig?
+
+We hebben gebruikt:
+
+- `getPatients()`
+- `getCurrentPatient()`
+
+Waarom?
+
+Omdat andere classes soms informatie nodig hebben, maar niet zelf eigenaar van die informatie moeten zijn.
+
+Dus:
+
+- PatientManager bewaart de data
+- Administration leest de data via methodes
+
+Dat is veiliger en overzichtelijker dan alles overal direct aanpassen.
+
+
+15. Waarom geeft selectPatientById een boolean terug?
+
+De methode geeft `true` of `false` terug.
+
+Waarom is dat slim?
+
+Omdat Administration alleen hoeft te weten:
+
+- is het gelukt?
+- of is het niet gelukt?
+
+Daardoor blijft Administration simpel:
+
+```java
+if (patientManager.selectPatientById(selectedId)) {
+    ...
+} else {
+    ...
+}
+```
+
+Dit is duidelijker dan wanneer Administration zelf weer een hele lus moet
+schrijven.
+
+
+16. Welke denkstap moet je zelf leren maken?
+
+Als jij code ziet zoals:
+
+- een lijst aanmaken
+- zoeken in die lijst
+- een huidig object onthouden
+- objecten toevoegen of selecteren
+
+dan moet je jezelf afvragen:
+
+"Hoort dit in de menu-class, of hoort dit in een manager/service/class die
+dit onderwerp beheert?"
+
+In dit geval is het antwoord:
+dit hoort in PatientManager.
+
+
+17. Hoe herken je dat een nieuwe class nog niet echt geintegreerd is?
+
+Een nieuwe class is vaak nog niet echt geintegreerd als:
+
+- de class wel bestaat, maar leeg is
+- er nergens `new PatientManager()` staat
+- andere classes hem niet importeren
+- alle oude logica nog op de oude plek staat
+
+Dat was hier eerst precies het geval.
+
+Dus alleen een nieuwe class aanmaken is niet genoeg.
+Je moet hem ook echt gebruiken.
+
+
+18. Wat was de volledige verandering in simpele taal?
+
+Eerst:
+Administration deed menu + patientbeheer.
+
+Nu:
+Administration doet menu.
+PatientManager doet patientbeheer.
+
+Dat is de hele kern.
+
+
+19. Een korte vergelijking
+
+Oud:
+
+```java
+Administration heeft de patientenlijst
+Administration kiest de patient
+Administration beheert currentPatient
+```
+
+Nieuw:
+
+```java
+PatientManager heeft de patientenlijst
+PatientManager kiest de patient
+PatientManager beheert currentPatient
+Administration gebruikt PatientManager
+```
+
+
+20. Wat levert dit je op voor later?
+
+Nu kun je makkelijker nieuwe functies toevoegen, bijvoorbeeld:
+
+- `addPatient(Patient patient)`
+- `removePatientById(int id)`
+- `findPatientBySurname(String surname)`
+- medicatie koppelen aan 1 patient
+- later rollen toevoegen zoals huisarts of tandarts
+
+Die horen allemaal in PatientManager.
+
+Daardoor weet je later sneller waar nieuwe code moet komen.
+
+Inmiddels zie je dat ook terug in het project:
+
+- `Patient` heeft nu een eigen `MedicationManager`
+-  `PatientManager` maakt patienten aan en koppelt voorbeeldmedicatie aan
+  sommige patienten
+
+Daardoor blijft de structuur logisch:
+
+- `PatientManager` beheert patienten
+- `MedicationManager` beheert medicatie van 1 patient
+
+
+21. Wat moet je vooral onthouden?
+
+Onthoud deze 4 regels:
+
+1. Zet data en logica bij elkaar als ze over hetzelfde onderwerp gaan.
+2. Laat een class niet te veel verschillende dingen doen.
+3. Gebruik methodes om met een andere class samen te werken.
+4.  Een nieuwe class is pas nuttig als de oude code er echt gebruik van
+   maakt.
+
+
+22. Oefening voor jezelf
+
+Probeer zelf nu deze uitbreiding te bedenken:
+
+Maak in PatientManager een methode:
+
+```java
+public void showAllPatients()
+```
+
+of:
+
+```java
+public void addPatient(Patient patient)
+```
+
+Vraag jezelf dan af:
+
+- waarom hoort deze methode in PatientManager?
+- waarom niet in Administration?
+
+Als je die vraag goed kunt beantwoorden, begin je deze structuur echt te
+begrijpen.

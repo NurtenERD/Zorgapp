@@ -1,0 +1,230 @@
+Voor en na: roles-fouten
+
+Dit bestand laat per aangepast bestand de volledige versie zien:
+- VOOR = de foute versie die net compile-errors gaf
+- NA = de gerepareerde versie
+
+====================================================================================================
+BESTAND: src/Zorgapp/app/ZorgApp.java
+====================================================================================================
+
+VOOR
+```java
+package Zorgapp.app;
+
+import Zorgapp.menu.Administration;
+import Zorgapp.model.User;
+import.Zorgapp.model.UserRole;
+
+class ZorgApp {
+
+    public static void main(String[] args) {
+
+        User user = new User(1, "Gebruiker", UserRole.HUISARTS);
+        User user = new User(2, "Gebruiker", UserRole.FYSIO);
+        User user = new User(3, "Gebruiker", UserRole.TANDARTS);
+        User user = new User(4, "Gebruiker", UserRole.APOTHEKER);
+
+        Administration administration = new Administration(user);
+
+        administration.menu();
+    }
+}
+```
+
+NA
+```java
+package Zorgapp.app;
+
+import Zorgapp.menu.Administration;
+import Zorgapp.model.User;
+import Zorgapp.model.UserRole;
+
+class ZorgApp {
+
+    public static void main(String[] args) {
+
+        User user = new User(1, "Gebruiker", UserRole.HUISARTS);
+
+        Administration administration = new Administration(user);
+
+        administration.menu();
+    }
+}
+```
+
+
+====================================================================================================
+BESTAND: src/Zorgapp/model/User.java
+====================================================================================================
+
+VOOR
+```java
+package Zorgapp.model;
+
+public class User {
+   private final String userName;
+   private final int userID;
+   private final UserRole role;
+
+
+
+    public User(int id, String name, UserRole role) {
+        this.userID = id;
+        this.userName = name;
+        this.role = role;
+    }
+
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public int getUserID() {
+        return userID;
+    }
+    }
+
+    public UserRole getRole() {
+        return role;
+    }
+```
+
+NA
+```java
+package Zorgapp.model;
+
+public class User {
+    private final String userName;
+    private final int userID;
+    private final UserRole role;
+
+
+
+    public User(int id, String name, UserRole role) {
+        this.userID = id;
+        this.userName = name;
+        this.role = role;
+    }
+
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public int getUserID() {
+        return userID;
+    }
+
+    public UserRole getRole() {
+        return role;
+    }
+}
+```
+
+
+====================================================================================================
+BESTAND: src/Zorgapp/model/UserRole.java
+====================================================================================================
+
+VOOR
+```java
+package Zorgapp.model;
+
+public class UserRole {
+    HUISARTS,
+    FYSIO,
+    TANDARTS,
+    APOTHEKER
+}
+```
+
+NA
+```java
+package Zorgapp.model;
+
+public enum UserRole {
+    HUISARTS,
+    FYSIO,
+    TANDARTS,
+    APOTHEKER
+}
+```
+
+
+====================================================================================================
+LEERUITLEG
+====================================================================================================
+
+1. Import-fout in ZorgApp.java
+
+Denkfout:
+Je typte `import.Zorgapp.model.UserRole;` met een punt direct na `import`.
+
+Waarom fout:
+In Java moet `import` gevolgd worden door een spatie en daarna het package-pad.
+
+Hoe voorkom je dit:
+Schrijf imports altijd in dit patroon:
+`import package.naam.ClassNaam;`
+
+
+2. Zelfde variabele meerdere keren gedeclareerd
+
+Denkfout:
+Je wilde waarschijnlijk meerdere voorbeelden van users met verschillende rollen maken,
+maar je zette vier keer `User user = ...` in hetzelfde blok.
+
+Waarom fout:
+Binnen dezelfde scope mag een lokale variabele maar 1 keer dezelfde naam hebben.
+
+Hoe voorkom je dit:
+Kies 1 van deze 2 aanpakken:
+- gebruik maar 1 variabele als je maar 1 gebruiker nodig hebt
+- geef verschillende namen, zoals `huisartsUser`, `fysioUser`, `tandartsUser`
+
+
+3. Accolade op de verkeerde plek in User.java
+
+Denkfout:
+De class werd al afgesloten voordat `getRole()` kwam.
+
+Waarom fout:
+Daardoor stond de methode buiten de class, en dat maakt het Java-bestand ongeldig.
+
+Hoe voorkom je dit:
+Controleer bij elke `}` wat je precies afsluit:
+- een methode
+- een `if` of `switch`
+- of de hele class
+
+Een goede gewoonte is om na het schrijven van een nieuwe methode even te kijken
+of de inspringing nog logisch is.
+
+
+4. UserRole als class geschreven terwijl het een enum is
+
+Denkfout:
+Je gebruikte enum-waarden (`HUISARTS`, `FYSIO`, ...) maar zette erboven `class`.
+
+Waarom fout:
+Losse constante opties zoals rollen, statussen of dagen van de week horen in Java
+meestal in een `enum`.
+
+Hoe voorkom je dit:
+Vraag jezelf af:
+"Is dit 1 object met gedrag, of een vaste lijst keuzes?"
+
+Als het een vaste lijst keuzes is, gebruik meestal:
+`public enum Naam { ... }`
+
+
+5. Praktische regel voor de volgende keer
+
+Werk bij dit soort wijzigingen in deze volgorde:
+1. Maak eerst het nieuwe type, bijvoorbeeld `UserRole`.
+2. Pas daarna `User` aan.
+3. Pas daarna `ZorgApp` of andere aanroepende code aan.
+4. Compileer meteen na elke stap.
+
+Dan zie je fouten veel sneller en hoef je minder tegelijk te debuggen.

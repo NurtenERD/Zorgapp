@@ -1,0 +1,206 @@
+﻿Logboek BMI-aanpassing
+Datum: 2026-03-31
+
+Doel
+BMI hoort bij een patient en niet bij een ingelogde gebruiker. Daarom is de
+BMI-berekening verplaatst van User naar Patient.
+
+Bestanden die zijn aangepast
+1. src/Zorgapp/model/Patient.java
+2. src/Zorgapp/model/User.java
+3. src/Zorgapp/app/ZorgApp.java
+4. src/Zorgapp/menu/Administration.java
+5. out/Zorgapp/app/ZorgApp.class
+6. out/Zorgapp/menu/Administration.class
+7. out/Zorgapp/model/Patient.class
+8. out/Zorgapp/model/User.class
+
+Onderdeel: Patient.java
+Beslissing
+- Lengte, gewicht en BMI horen bij Patient.
+
+Wijzigingen
+- De velden height en weight zijn toegevoegd.
+- De constructor heeft extra parameters voor lengte en gewicht gekregen.
+- De methode calculateBmi() is toegevoegd.
+- In viewData() worden nu ook lengte, gewicht en BMI getoond.
+- De bestaande naamweergave via fullName() is behouden.
+
+Waarom
+- Een patient heeft medische gegevens zoals lengte en gewicht.
+- BMI wordt berekend met die gegevens.
+-  Omdat het menu werkt met currentPatient, is Patient de juiste plek voor
+  calculateBmi().
+-  fullName() hoefde niet te veranderen, omdat naam en geboortedatum los
+  staan van de BMI-wijziging.
+
+Code
+public double calculateBmi() {
+    return weight / (height * height);
+}
+
+Leerpunten
+- Zet data en gedrag bij hetzelfde object.
+-  Als een methode vooral de velden van een class gebruikt, hoort die
+  methode meestal ook in die class.
+
+Onderdeel: User.java
+Beslissing
+- User blijft alleen de ingelogde gebruiker voorstellen.
+
+Wijzigingen
+- Height en weight zijn verwijderd.
+- calculateBmi() is verwijderd.
+- De constructor gebruikt nu alleen id en name.
+- Alleen getUserName() en getUserID() zijn overgebleven.
+
+Waarom
+-  In dit programma wordt BMI niet meer voor de gebruiker berekend, maar
+  voor de geselecteerde patient.
+- Daarom zijn alleen de gegevens nodig die horen bij het ingelogde account.
+
+Code
+public User(int id, String name) {
+    this.userID = id;
+    this.userName = name;
+}
+
+Leerpunten
+- Laat een class niet meer verantwoordelijkheid dragen dan nodig is.
+- Minder velden en methodes maakt een class duidelijker.
+
+Onderdeel: ZorgApp.java
+Beslissing
+- main maakt alleen nog een eenvoudige User aan.
+
+Wijzigingen
+- Het User-object wordt nu aangemaakt met alleen id en naam.
+- De oude BMI-testregel voor User is niet meer nodig.
+
+Waarom
+- De User-constructor is eenvoudiger geworden.
+-  Omdat User geen BMI meer berekent, mag main daar ook niet meer van
+  uitgaan.
+
+Code
+User user = new User(1, "Gebruiker");
+
+Leerpunten
+-  Als een constructor verandert, moeten alle aanroepen daarvan mee
+  veranderen.
+
+Onderdeel: Administration.java
+Beslissing
+- Het menu werkt met currentPatient voor medische informatie.
+
+Wijzigingen
+- Alle testpatienten hebben nu lengte en gewicht gekregen.
+- Het menu laat nu "View patient BMI" zien.
+-  De BMI-optie gebruikt currentPatient.calculateBmi() in plaats van
+  currentUser.calculateBmi().
+- currentPatient wordt nog steeds gekozen via patient-id.
+-  VIEW toont nu automatisch ook lengte, gewicht en BMI, omdat viewData() in
+  Patient is uitgebreid.
+
+Waarom
+- De gebruiker kiest een patient in het menu.
+- Daarna moet de BMI van die gekozen patient worden getoond.
+-  De selectielogica hoefde inhoudelijk niet te veranderen, omdat die al met
+  currentPatient werkte.
+-  Door BMI-weergave in viewData() te zetten blijft de uitvoer op een
+  logische plek bij elkaar.
+
+Code
+case BMI:
+    System.out.printf("BMI van %s: %.2f%n",
+            currentPatient.fullName(),
+            currentPatient.calculateBmi());
+    break;
+
+Leerpunten
+- Hergebruik bestaande logica als die al op de juiste plek zit.
+- Pas alleen aan wat echt moet veranderen.
+
+Onderdeel: Menu-keuze voor leeftijd
+Beslissing
+- Leeftijd tonen bij optie 1: View patient data.
+- Leeftijd niet ook nog eens los tonen bij optie 2: View patient BMI.
+
+Mogelijke keuzes
+- Alleen bij optie 1
+- Alleen bij optie 2
+- Bij optie 1 en optie 2 allebei
+
+Waarom
+- Optie 1 is het overzicht van alle patientgegevens.
+- Leeftijd hoort inhoudelijk bij geboortedatum en andere patientinformatie.
+- Optie 2 blijft daardoor een eenvoudige, korte BMI-optie.
+- Zo voorkom je dubbele informatie op meerdere plekken in het menu.
+-  Minder dubbele uitvoer betekent meestal eenvoudigere code en minder kans
+  op verwarring.
+
+Code
+In Patient.java:
+System.out.format("%-17s %s (%d jaar)%n", "Date of birth:", dateOfBirth, getAge());
+
+In Administration.java:
+case VIEW:
+    currentPatient.viewData();
+    break;
+
+case BMI:
+    System.out.printf("BMI van %s: %.2f%n",
+            currentPatient.fullName(),
+            currentPatient.calculateBmi());
+    break;
+
+Leerpunten
+- Niet alles hoeft op meerdere plekken zichtbaar te zijn.
+- Kies per menu-optie een duidelijk doel.
+-  Houd detailinformatie bij een overzichtsoptie en snelle losse
+  berekeningen bij een aparte optie.
+
+Onderdeel: BMI-formule
+Beslissing
+- BMI wordt niet handmatig opgeslagen, maar berekend wanneer nodig.
+
+Waarom
+- Dan blijft de waarde altijd in sync met lengte en gewicht.
+
+Code
+BMI = gewicht / (lengte * lengte)
+
+Voorbeeld
+- Gewicht: 64.0 kg
+- Lengte: 1.68 m
+- BMI = 64.0 / (1.68 * 1.68)
+
+Leerpunten
+- Afgeleide data kun je beter berekenen dan apart opslaan.
+
+Onderdeel: Gegenereerde bestanden
+Beslissing
+- De .class-bestanden in out zijn opnieuw opgebouwd.
+
+Waarom
+-  Na broncodewijzigingen is opnieuw compileren nodig om te controleren of
+  de code nog werkt.
+- Die compilatie heeft de bestaande .class-bestanden vernieuwd.
+
+Leerpunten
+- Broncode en gecompileerde output veranderen vaak samen na een build.
+
+Controle na de wijziging
+-  De code moet opnieuw compileren zonder verwijzingen naar
+  user.calculateBmi().
+- Menu-optie 2 moet de BMI tonen van de geselecteerde patient.
+- De compilatiecontrole is uitgevoerd en slaagde zonder fouten.
+
+Controle van vandaag
+-  Dit project is geen git-repository, dus de controle van "wijzigingen van
+  vandaag" is gebaseerd op LastWriteTime en huidige bestandsinhoud.
+-  Broncodes die vandaag zijn gewijzigd: Patient.java, User.java,
+  Administration.java en ZorgApp.java.
+- Het logboekbestand zelf is vandaag toegevoegd en bijgewerkt.
+-  De .class-bestanden in out zijn vandaag vernieuwd door de
+  compilatiecontrole.
