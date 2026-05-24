@@ -47,6 +47,10 @@ Gemaakt als oefenproject voor mijn ontwikkeling als software developer.
 De code is verdeeld in verschillende packages:
 
 ```text
+## Projectstructuur
+
+
+```text
 src/
 └── Zorgapp/
     ├── app/
@@ -54,17 +58,19 @@ src/
     ├── menu/
     │   ├── Administration.java
     │   └── MenuPrinter.java
-    ├── model/
-    │   ├── User.java
-    │   ├── UserRole.java
-    │   ├── Patient.java
-    │   ├── PatientManager.java
-    │   ├── Medication.java
-    │   ├── MedicationList.java
-    │   ├── Consult.java
-    │   ├── ConsultList.java
-    │   ├── HuisartsUser.java
-    │   ├── FysioUser.java
-    │   ├── TandartsUser.java
-    │   └── ApothekerUser.java
-    └── service/
+    └── model/
+        ├── User.java
+        ├── UserRole.java
+        ├── Patient.java
+        ├── PatientManager.java
+        ├── Medication.java
+        ├── MedicationList.java
+        ├── Consult.java
+        ├── ConsultList.java
+        ├── HuisartsUser.java
+        ├── FysioUser.java
+        ├── TandartsUser.java
+        └── ApothekerUser.java
+
+
+De applicatie is opgebouwd uit drie onderdelen: `app` voor het startpunt, `menu` voor de menulogica en `model` voor de gebruikers, patiënten, medicatie en consulten.
