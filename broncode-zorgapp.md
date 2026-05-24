@@ -1,45 +1,21 @@
-﻿
-Broncode Zorgapp
+﻿# Broncode Zorgapp
 
-SAMENVATTING
+Dit bestand bevat een actueel overzicht van de broncode van de Zorgapp.
+De inhoud is bijgewerkt vanuit de bestanden in de map `src`.
 
-Dit bestand beschrijft de broncode van de Zorgapp. De Zorgapp is een Java-consoleapplicatie
-waarmee een zorgmedewerker eerst een rol kiest en daarna via menu's patientgegevens kan
-bekijken of beheren. De beschikbare functies hangen af van de gekozen rol.
+## Samenvatting
 
-Hoe werkt de applicatie?
-1. De applicatie start in Zorgapp.java.
-2. De gebruiker kiest een rol: huisarts, apotheker, fysio of tandarts.
-3. Daarna wordt een User-object gemaakt dat past bij die rol.
-4. Administration.java opent het hoofdmenu en het patientmenu.
-5. PatientManager.java bevat voorbeeldpatienten met medicatie, consulten en allergieen.
-6. De rol bepaalt welke gegevens zichtbaar zijn en welke acties uitgevoerd mogen worden.
+De Zorgapp is een Java-consoleapplicatie waarin een zorgmedewerker eerst een rol kiest en daarna via menu's patientgegevens kan bekijken of beheren. De beschikbare functies hangen af van de gekozen rol.
 
-Wat kan de applicatie?
-- Patientgegevens tonen.
-- BMI van een patient berekenen.
-- Een patient uit de patientenlijst kiezen.
-- Medicatie tonen, afhankelijk van de rol.
-- Medicatiedosering aanpassen, alleen voor de huisarts.
-- Consulten tonen, afhankelijk van de rol en gevoeligheid van het consult.
-- Nieuwe consulten schrijven, voor huisarts en fysio.
-- Allergieen tonen, voor tandarts en apotheker.
+## Mappenstructuur
 
-Belangrijke rolrechten:
-- Huisarts: mag medicatie zien, dosering aanpassen, alle consulten zien en consulten schrijven.
-- Apotheker: mag medicatie en allergieen zien.
-- Fysio: mag alleen pijnstillers zien, niet-gevoelige consulten zien en consulten schrijven.
-- Tandarts: mag allergieen zien.
+- `src/Zorgapp/app`: startpunt van de applicatie.
+- `src/Zorgapp/menu`: menu's en menulogica.
+- `src/Zorgapp/model`: data en domeinlogica, zoals patienten, gebruikers, medicatie en consulten.
 
-De code is opgebouwd in drie hoofdmappen:
-- src/Zorgapp/app: startpunt van de applicatie.
-- src/Zorgapp/menu: menu's en menulogica.
-- src/Zorgapp/model: data en domeinlogica, zoals patienten, gebruikers, medicatie en consulten.
+## Broncode
 
-BRONCODE:
-
-src\Zorgapp\app\Zorgapp.java
-----------------------------
+### `src\Zorgapp\app\Zorgapp.java`
 
 ```java
 package Zorgapp.app;
@@ -107,7 +83,7 @@ public class Zorgapp {
     private static User createUser(UserRole role) {
         switch (role) {
             case HUISARTS:
-                return new HuisartsUser(1, "Dr. Veldman1");
+                return new HuisartsUser(1, "Dr. Veldman");
             case APOTHEKER:
                 return new ApothekerUser(2, "Apotheker Jan");
             case FYSIO:
@@ -121,8 +97,7 @@ public class Zorgapp {
 }
 ```
 
-src\Zorgapp\menu\Administration.java
-------------------------------------
+### `src\Zorgapp\menu\Administration.java`
 
 ```java
 package Zorgapp.menu;
@@ -584,8 +559,7 @@ public class Administration {
 }
 ```
 
-src\Zorgapp\menu\MenuPrinter.java
----------------------------------
+### `src\Zorgapp\menu\MenuPrinter.java`
 
 ```java
 package Zorgapp.menu;
@@ -651,8 +625,7 @@ public class MenuPrinter {
 }
 ```
 
-src\Zorgapp\model\ApothekerUser.java
-------------------------------------
+### `src\Zorgapp\model\ApothekerUser.java`
 
 ```java
 package Zorgapp.model;
@@ -710,8 +683,7 @@ public class ApothekerUser extends User {
 }
 ```
 
-src\Zorgapp\model\Consult.java
-------------------------------
+### `src\Zorgapp\model\Consult.java`
 
 ```java
 package Zorgapp.model;
@@ -764,8 +736,7 @@ public class Consult {
 }
 ```
 
-src\Zorgapp\model\ConsultList.java
-----------------------------------
+### `src\Zorgapp\model\ConsultList.java`
 
 ```java
 package Zorgapp.model;
@@ -795,8 +766,7 @@ public class ConsultList {
 }
 ```
 
-src\Zorgapp\model\FysioUser.java
---------------------------------
+### `src\Zorgapp\model\FysioUser.java`
 
 ```java
 package Zorgapp.model;
@@ -854,8 +824,7 @@ public class FysioUser extends User {
 }
 ```
 
-src\Zorgapp\model\HuisartsUser.java
------------------------------------
+### `src\Zorgapp\model\HuisartsUser.java`
 
 ```java
 package Zorgapp.model;
@@ -913,8 +882,7 @@ public class HuisartsUser extends User {
 }
 ```
 
-src\Zorgapp\model\Medication.java
----------------------------------
+### `src\Zorgapp\model\Medication.java`
 
 ```java
 package Zorgapp.model;
@@ -981,8 +949,7 @@ public class Medication {
 }
 ```
 
-src\Zorgapp\model\MedicationList.java
--------------------------------------
+### `src\Zorgapp\model\MedicationList.java`
 
 ```java
 package Zorgapp.model;
@@ -1043,8 +1010,7 @@ public class MedicationList {
 }
 ```
 
-src\Zorgapp\model\Patient.java
-------------------------------
+### `src\Zorgapp\model\Patient.java`
 
 ```java
 package Zorgapp.model;
@@ -1146,8 +1112,7 @@ public class Patient {
 }
 ```
 
-src\Zorgapp\model\PatientManager.java
--------------------------------------
+### `src\Zorgapp\model\PatientManager.java`
 
 ```java
 package Zorgapp.model;
@@ -1264,8 +1229,7 @@ public class PatientManager {
 }
 ```
 
-src\Zorgapp\model\TandartsUser.java
------------------------------------
+### `src\Zorgapp\model\TandartsUser.java`
 
 ```java
 package Zorgapp.model;
@@ -1323,8 +1287,7 @@ public class TandartsUser extends User {
 }
 ```
 
-src\Zorgapp\model\User.java
----------------------------
+### `src\Zorgapp\model\User.java`
 
 ```java
 package Zorgapp.model;
@@ -1366,8 +1329,7 @@ public abstract class User {
 }
 ```
 
-src\Zorgapp\model\UserRole.java
--------------------------------
+### `src\Zorgapp\model\UserRole.java`
 
 ```java
 package Zorgapp.model;
@@ -1437,10 +1399,9 @@ public enum UserRole {
 }
 ```
 
-src\Zorgapp\zorgapp-flow.dot
-----------------------------
+### `src\Zorgapp\zorgapp-flow.dot`
 
-```
+```dot
 digraph ZorgAppFlow {
     rankdir=TB;
 
